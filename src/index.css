@@ -154,3 +154,20 @@
     background: var(--scrollbar-track);
     }
 }
+
+@layer utilities {
+  @keyframes scroll-hint {
+    0%, 100% {
+      opacity: 0.45;
+      transform: translateY(0);
+    }
+    50% {
+      opacity: 0.75;
+      transform: translateY(2px);
+    }
+  }
+
+  .animate-scroll-hint {
+    animation: scroll-hint 2.4s ease-in-out infinite;
+  }
+}

@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 
 import {
   Sidebar,
@@ -16,7 +17,8 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar"
 import { NavUser } from "@/components/nav-user"
-import { FileIcon, FolderGit2Icon } from "lucide-react"
+import { ChevronDownIcon, FileIcon, FolderGit2Icon } from "lucide-react"
+import { cn } from "@/lib/utils"
 
 type Repository = {
   name: string
@@ -173,11 +175,53 @@ export function AppSidebar({
   onSelectFile,
   ...props
 }: AppSidebarProps) {
+  const { t } = useTranslation()
+  const contentRef = React.useRef<HTMLDivElement>(null)
+  const [canScrollDown, setCanScrollDown] = React.useState(false)
+
+  const updateCanScrollDown = React.useCallback(() => {
+    const content = contentRef.current
+
+    if (!content) {
+      setCanScrollDown(false)
+      return
+    }
+
+    const hasHiddenContentBelow =
+      content.scrollTop + content.clientHeight < content.scrollHeight - 1
+
+    setCanScrollDown(hasHiddenContentBelow)
+  }, [])
+
+  React.useEffect(() => {
+    const content = contentRef.current
+
+    if (!content) {
+      return
+    }
+
+    updateCanScrollDown()
+
+    const resizeObserver = new ResizeObserver(updateCanScrollDown)
+    resizeObserver.observe(content)
+
+    for (const child of Array.from(content.children)) {
+      resizeObserver.observe(child)
+    }
+
+    window.addEventListener("resize", updateCanScrollDown)
+
+    return () => {
+      resizeObserver.disconnect()
+      window.removeEventListener("resize", updateCanScrollDown)
+    }
+  }, [updateCanScrollDown, t])
+
   return (
     <Sidebar {...props}>
-      <SidebarContent>
+      <SidebarContent ref={contentRef} onScroll={updateCanScrollDown}>
         <SidebarGroup>
-          <SidebarGroupLabel>About</SidebarGroupLabel>
+          <SidebarGroupLabel>{t('sidebar.about')}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {data.changes.map((item, index) => (
@@ -201,11 +245,10 @@ export function AppSidebar({
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel>Repositories</SidebarGroupLabel>
+          <SidebarGroupLabel>{t('sidebar.repositories')}</SidebarGroupLabel>
           <SidebarGroupContent>
             <p className="px-2 pb-2 text-xs leading-5 text-sidebar-foreground/60">
-              Projetos em desenvolvimento e projetos de estudo sao mantidos em
-              repositorios privados.
+              {t('sidebar.privateNote')}
             </p>
             <SidebarMenu>
               {publicRepositories.map((repository) => (
@@ -227,6 +270,15 @@ export function AppSidebar({
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
+        <div
+          aria-hidden="true"
+          className={cn(
+            "-mx-2 -mt-10 flex h-10 items-end justify-center bg-gradient-to-b from-transparent via-sidebar/80 to-sidebar pb-1 text-sidebar-foreground/45 backdrop-blur-[2px] transition-opacity duration-300 group-data-[collapsible=icon]:hidden",
+            canScrollDown ? "opacity-100" : "pointer-events-none opacity-0",
+          )}
+        >
+          <ChevronDownIcon className="size-4 animate-scroll-hint" />
+        </div>
         <NavUser />
       </SidebarFooter>
       <SidebarRail />

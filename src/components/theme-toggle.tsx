@@ -1,5 +1,6 @@
 import { MoonIcon, SunIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/lib/utils'
 
@@ -25,6 +26,8 @@ function getInitialTheme() {
 
 export function ThemeToggle() {
   const [isDark, setIsDark] = useState(getInitialTheme)
+  const { t } = useTranslation()
+  const label = isDark ? t('theme.light') : t('theme.dark')
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark)
@@ -35,14 +38,14 @@ export function ThemeToggle() {
   return (
     <button
       aria-checked={isDark}
-      aria-label={isDark ? 'Ativar tema claro' : 'Ativar tema escuro'}
+      aria-label={label}
       className="relative inline-flex h-8 w-16 shrink-0 items-center rounded-full border bg-muted px-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
       onClick={() => setIsDark((currentTheme) => !currentTheme)}
       role="switch"
       type="button"
     >
       <span className="sr-only">
-        {isDark ? 'Ativar tema claro' : 'Ativar tema escuro'}
+        {label}
       </span>
       <SunIcon className="absolute left-2 size-3.5" />
       <MoonIcon className="absolute right-2 size-3.5" />

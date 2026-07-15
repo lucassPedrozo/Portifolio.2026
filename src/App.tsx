@@ -15,6 +15,8 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { ExternalLinkDialog } from '@/components/external-link-dialog'
+import { LanguageToggle } from '@/components/language-toggle'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { ContactsPage } from '@/pages/contacts-page'
 import { ProjectsPage } from '@/pages/projects-page'
@@ -53,12 +55,14 @@ function App() {
                 </BreadcrumbItem>
               </BreadcrumbList>
             </Breadcrumb>
-            <div className="ml-auto">
+            <div className="ml-auto flex items-center gap-2">
+              <LanguageToggle />
               <ThemeToggle />
             </div>
           </header>
           {activePage}
         </SidebarInset>
+        <ExternalLinkDialog />
       </SidebarProvider>
     </TooltipProvider>
   )

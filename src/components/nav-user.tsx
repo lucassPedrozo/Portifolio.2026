@@ -1,6 +1,9 @@
 import { MailIcon, MapPinIcon } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 export function NavUser() {
+  const { t } = useTranslation()
+
   return (
     <div className="rounded-md border bg-sidebar-accent/50 p-3 text-sidebar-foreground">
       <div className="flex items-center gap-3">
@@ -10,7 +13,7 @@ export function NavUser() {
         <div className="min-w-0">
           <p className="truncate text-sm font-medium">Lucas Pedrozo Soares</p>
           <p className="truncate text-xs text-sidebar-foreground/60">
-            Desenvolvedor de Software
+            {t('user.role')}
           </p>
         </div>
       </div>

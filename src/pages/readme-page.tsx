@@ -5,45 +5,9 @@ import {
   MailIcon,
   MapPinIcon,
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { PageContainer } from '@/components/page-container'
-
-const highlights = [
-  'Desenvolvedor de Software com experiencia em ERP, WordPress, integracoes e desenvolvimento web.',
-  'Atuacao com ObjectScript, InterSystems IRIS, SQL, MySQL, JavaScript, PHP, React e Node.js.',
-  'Perfil analitico, organizado e orientado a resolver problemas tecnicos junto ao cliente.',
-]
-
-const experiences = [
-  {
-    company: 'Joinvix',
-    period: 'Abril de 2025 - Atual',
-    role: 'Desenvolvedor WordPress',
-    description:
-      'Desenvolvimento de sites institucionais, portais, paginas de vendas e landing pages com WordPress, Elementor Pro, BeTheme e BeBuilder. Atuo tambem com manutencao, migracao, DNS, SSL, plugins, formularios, performance, seguranca e atendimento tecnico direto aos clientes.',
-  },
-  {
-    company: 'WDi Digital',
-    period: 'Fevereiro de 2022 - Abril de 2025',
-    role: 'Desenvolvedor de Software',
-    description:
-      'Customizacao do ERP Consistem com Cache ObjectScript e InterSystems IRIS ObjectScript, incluindo levantamento de requisitos, regras de negocio, SQL, MySQL, manutencao de rotinas, investigacao de erros em producao e integracoes por APIs.',
-  },
-  {
-    company: 'Eletropoll - Unidade de Bandejamentos',
-    period: 'Julho de 2020 - Outubro de 2021',
-    role: 'Projetista',
-    description:
-      'Desenvolvimento de projetos de pecas metalicas em SolidWorks, preparacao para CNC e dobradeiras, revisao de desenhos tecnicos e automacao de projetos personalizados com DriveWorks.',
-  },
-  {
-    company: 'Eletropoll - Unidade de Paineis',
-    period: 'Fevereiro de 2019 - Maio de 2020',
-    role: 'Jovem Aprendiz - Engenharia e PPCP',
-    description:
-      'Apoio ao controle de materiais, ordens de producao, organizacao de documentos e acompanhamento de demandas entre engenharia, planejamento e producao.',
-  },
-]
 
 const skills = [
   'ObjectScript',
@@ -60,7 +24,20 @@ const skills = [
   'APIs REST',
 ]
 
+type Experience = {
+  company: string
+  period: string
+  role: string
+  description: string
+}
+
 export function ReadmePage() {
+  const { t } = useTranslation()
+  const highlights = t('readme.highlights', { returnObjects: true }) as string[]
+  const experiences = t('readme.experiences', {
+    returnObjects: true,
+  }) as Experience[]
+
   return (
     <main className="flex flex-1 flex-col bg-background">
       <section className="border-b px-6 py-8 md:px-10 lg:px-12">
@@ -76,8 +53,7 @@ export function ReadmePage() {
                   Lucas Pedrozo Soares
                 </h1>
                 <p className="max-w-3xl text-lg leading-8 text-muted-foreground">
-                  Desenvolvedor de Software com experiencia em WordPress, ERP,
-                  integracoes, desenvolvimento web e suporte tecnico.
+                  {t('readme.hero')}
                 </p>
               </div>
             </div>
@@ -112,19 +88,15 @@ export function ReadmePage() {
             <section className="space-y-4">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">
-                  Sobre mim
+                  {t('readme.aboutLabel')}
                 </p>
                 <h2 className="text-2xl font-semibold tracking-normal">
-                  Perfil profissional
+                  {t('readme.aboutTitle')}
                 </h2>
               </div>
               <div className="rounded-lg border bg-card p-5 text-card-foreground">
                 <p className="leading-7 text-muted-foreground">
-                  Atuo no levantamento e analise de requisitos, desenvolvimento
-                  de solucoes personalizadas, integracoes por APIs, manutencao
-                  de sistemas, publicacao de sites e atendimento direto ao
-                  cliente. Busco construir solucoes eficientes, escalaveis e
-                  alinhadas as necessidades de cada projeto.
+                  {t('readme.aboutText')}
                 </p>
               </div>
             </section>
@@ -132,10 +104,10 @@ export function ReadmePage() {
             <section className="space-y-4">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">
-                  Experiencia
+                  {t('readme.experienceLabel')}
                 </p>
                 <h2 className="text-2xl font-semibold tracking-normal">
-                  Historico profissional
+                  {t('readme.experienceTitle')}
                 </h2>
               </div>
               <div className="space-y-3">
@@ -181,7 +153,9 @@ export function ReadmePage() {
             </section>
 
             <section className="rounded-lg border bg-card p-5">
-              <h2 className="text-lg font-semibold tracking-normal">Contato</h2>
+              <h2 className="text-lg font-semibold tracking-normal">
+                {t('readme.contactTitle')}
+              </h2>
               <div className="mt-4 space-y-3 text-sm text-muted-foreground">
                 <a
                   className="flex items-center gap-2 hover:text-foreground"
@@ -212,18 +186,28 @@ export function ReadmePage() {
             </section>
 
             <section className="rounded-lg border bg-card p-5">
-              <h2 className="text-lg font-semibold tracking-normal">Resumo</h2>
+              <h2 className="text-lg font-semibold tracking-normal">
+                {t('readme.summaryTitle')}
+              </h2>
               <dl className="mt-4 grid gap-3 text-sm">
                 <div className="flex items-center justify-between gap-3">
-                  <dt className="text-muted-foreground">Experiencia</dt>
-                  <dd className="font-medium">4+ anos</dd>
+                  <dt className="text-muted-foreground">
+                    {t('readme.summaryExperience')}
+                  </dt>
+                  <dd className="font-medium">
+                    {t('readme.summaryExperienceValue')}
+                  </dd>
                 </div>
                 <div className="flex items-center justify-between gap-3">
-                  <dt className="text-muted-foreground">Foco</dt>
+                  <dt className="text-muted-foreground">
+                    {t('readme.summaryFocus')}
+                  </dt>
                   <dd className="font-medium">Software / Web</dd>
                 </div>
                 <div className="flex items-center justify-between gap-3">
-                  <dt className="text-muted-foreground">Formacao</dt>
+                  <dt className="text-muted-foreground">
+                    {t('readme.summaryFormation')}
+                  </dt>
                   <dd className="font-medium">UFSC</dd>
                 </div>
               </dl>
@@ -231,12 +215,10 @@ export function ReadmePage() {
 
             <section className="rounded-lg border bg-card p-5">
               <h2 className="text-lg font-semibold tracking-normal">
-                Formacao
+                {t('readme.formationTitle')}
               </h2>
               <p className="mt-4 text-sm leading-6 text-muted-foreground">
-                Bacharelado em Ciencia e Tecnologia pela Universidade Federal de
-                Santa Catarina, com base em logica de programacao, algoritmos,
-                estruturas de dados, orientacao a objetos, C e C++.
+                {t('readme.formationText')}
               </p>
             </section>
           </aside>

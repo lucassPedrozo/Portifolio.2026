@@ -4,22 +4,46 @@ import {
   CalendarIcon,
   Code2Icon,
   FolderGit2Icon,
+  ImagesIcon,
   Layers3Icon,
   LockIcon,
   RocketIcon,
   SearchIcon,
   SparklesIcon,
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { PageContainer } from '@/components/page-container'
 import { Button } from '@/components/ui/button'
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from '@/components/ui/carousel'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 
-type ProjectStatus = 'Publicado' | 'Em evolucao' | 'Estudo' | 'Privado'
+type ProjectStatus = 'published' | 'evolving' | 'study' | 'private'
+type ProjectCategory =
+  | 'portfolio'
+  | 'wordpress'
+  | 'website'
+  | 'webApp'
+  | 'study'
+  | 'private'
 
 type Project = {
   name: string
-  category: string
+  category: ProjectCategory
   status: ProjectStatus
   year: string
   summary: string
@@ -31,139 +55,86 @@ type Project = {
   preview?: string
 }
 
-const projects: Project[] = [
-  {
-    name: 'Portifolio.2026',
-    category: 'Portfolio',
-    status: 'Em evolucao',
-    year: '2026',
-    summary:
-      'Portfolio pessoal em formato de repositorio, criado para apresentar perfil, stacks, projetos e contatos de forma tecnica.',
-    problem:
-      'Organizar minha apresentacao profissional com mais coerencia entre experiencia em software, WordPress, ERP e projetos publicos.',
-    result:
-      'Aplicacao React com paginas independentes, sidebar de repositorios, busca, filtros, tema claro/escuro e conteudo alinhado ao curriculo.',
-    stack: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'shadcn/ui'],
-    highlights: ['Layout de repositorio', 'Tema claro/escuro', 'Componentes reutilizaveis'],
-    repository: '#',
-  },
-  {
-    name: 'joinvix-footer',
-    category: 'WordPress',
-    status: 'Publicado',
-    year: '2026',
-    summary:
-      'Plugin WordPress publico para adicionar um footer irremovivel em sites.',
-    problem:
-      'Criar um recurso simples e controlado para padronizar uma area de footer em sites WordPress.',
-    result:
-      'Plugin PHP publicado no GitHub e conectado a minha experiencia com WordPress, plugins e manutencao de sites.',
-    stack: ['PHP', 'WordPress'],
-    highlights: ['Plugin WordPress', 'PHP', 'Customizacao'],
-    repository: 'https://github.com/lucassPedrozo/joinvix-footer',
-  },
-  {
-    name: 'landingPage',
-    category: 'Website',
-    status: 'Publicado',
-    year: '2025',
-    summary:
-      'Landing page publica usada como portfolio anterior e exercicio de publicacao web.',
-    problem:
-      'Criar uma presenca online direta para apresentar informacoes profissionais e testar estrutura de pagina.',
-    result:
-      'Pagina publicada no GitHub Pages com base em HTML, CSS e recursos de interface.',
-    stack: ['HTML', 'CSS', 'JavaScript'],
-    highlights: ['GitHub Pages', 'Responsividade', 'Portfolio'],
-    repository: 'https://github.com/lucassPedrozo/landingPage',
-    preview: 'https://lucasspedrozo.github.io/landingPage/',
-  },
-  {
-    name: 'passwordApp',
-    category: 'Aplicacao web',
-    status: 'Publicado',
-    year: '2024',
-    summary:
-      'Aplicacao publica em JavaScript voltada a estudo e pratica de interfaces web.',
-    problem:
-      'Praticar logica de interface, manipulacao de estado e organizacao de uma pequena ferramenta web.',
-    result:
-      'Projeto publicado no GitHub, reforcando fundamentos de JavaScript, HTML e CSS.',
-    stack: ['JavaScript', 'HTML', 'CSS'],
-    highlights: ['JavaScript', 'Interface web', 'Projeto publico'],
-    repository: 'https://github.com/lucassPedrozo/passwordApp',
-  },
-  {
-    name: 'Calculator',
-    category: 'Aplicacao web',
-    status: 'Publicado',
-    year: '2025',
-    summary:
-      'Calculadora desenvolvida com JavaScript, HTML e CSS para pratica de logica e interface.',
-    problem:
-      'Exercitar eventos, operacoes matematicas e composicao visual em um projeto pequeno e objetivo.',
-    result:
-      'Projeto publico que demonstra fundamentos de programacao front-end.',
-    stack: ['JavaScript', 'HTML', 'CSS'],
-    highlights: ['Eventos', 'Logica', 'UI'],
-    repository: 'https://github.com/lucassPedrozo/Calculator',
-  },
-  {
-    name: 'Study-of-Physics',
-    category: 'Estudo',
-    status: 'Estudo',
-    year: '2024',
-    summary:
-      'Experimento com JavaScript, HTML e CSS para estudar geracao de objetos e fisica em ambiente web.',
-    problem:
-      'Explorar logica visual, movimento e comportamento de objetos usando tecnologias web.',
-    result:
-      'Repositorio publico de estudo que conecta programacao, experimentacao visual e resolucao de problemas.',
-    stack: ['JavaScript', 'HTML', 'CSS'],
-    highlights: ['Fisica', 'Objetos', 'Canvas/web'],
-    repository: 'https://github.com/lucassPedrozo/Study-of-Physics',
-  },
-  {
-    name: 'Projetos profissionais e estudos privados',
-    category: 'Privado',
-    status: 'Privado',
-    year: '2022 - Atual',
-    summary:
-      'Trabalhos de ERP, WordPress, integracoes, projetos em desenvolvimento e estudos tecnicos mantidos em repositorios privados.',
-    problem:
-      'Muitos projetos envolvem clientes, regras de negocio, ambientes internos, dados operacionais ou estudos ainda em evolucao.',
-    result:
-      'A experiencia aparece no curriculo e nas stacks, enquanto os repositorios publicos ficam reservados a projetos abertos e demonstraveis.',
-    stack: ['ObjectScript', 'InterSystems IRIS', 'WordPress', 'SQL', 'APIs REST'],
-    highlights: ['ERP Consistem', 'Sites WordPress', 'Integracoes', 'Suporte tecnico'],
-  },
-]
+const statusIds: ProjectStatus[] = ['published', 'evolving', 'study', 'private']
+const placeholderImages = ['overview', 'detail', 'mobile']
 
-const categories = ['Todos', ...Array.from(new Set(projects.map((project) => project.category)))]
-const statuses: Array<ProjectStatus | 'Todos'> = [
-  'Todos',
-  'Publicado',
-  'Em evolucao',
-  'Estudo',
-  'Privado',
-]
+function ProjectImagesDialog({ project }: { project: Project }) {
+  const { t } = useTranslation()
+
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button size="sm" type="button" variant="secondary">
+          <ImagesIcon className="size-4" />
+          {t('projects.images.open')}
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{project.name}</DialogTitle>
+          <DialogDescription>
+            {t('projects.images.description')}
+          </DialogDescription>
+        </DialogHeader>
+
+        <Carousel className="mt-1" opts={{ loop: true }}>
+          <CarouselContent>
+            {placeholderImages.map((imageId, index) => (
+              <CarouselItem key={`${project.name}-${imageId}`}>
+                <figure className="overflow-hidden rounded-md border bg-muted">
+                  <div className="grid aspect-video place-items-center bg-[linear-gradient(135deg,var(--muted)_0%,var(--background)_45%,var(--muted)_100%)]">
+                    <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                      <ImagesIcon className="size-10" />
+                      <span className="text-sm font-medium">
+                        {t('projects.images.placeholder', {
+                          index: index + 1,
+                        })}
+                      </span>
+                    </div>
+                  </div>
+                  <figcaption className="flex items-center justify-between gap-3 border-t bg-card px-4 py-3 text-sm">
+                    <span className="font-medium">
+                      {t(`projects.images.slides.${imageId}`)}
+                    </span>
+                    <span className="text-muted-foreground">
+                      {index + 1}/{placeholderImages.length}
+                    </span>
+                  </figcaption>
+                </figure>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <CarouselPrevious />
+          <CarouselNext />
+        </Carousel>
+      </DialogContent>
+    </Dialog>
+  )
+}
 
 export function ProjectsPage() {
+  const { t } = useTranslation()
   const [query, setQuery] = useState('')
-  const [activeCategory, setActiveCategory] = useState('Todos')
-  const [activeStatus, setActiveStatus] = useState<ProjectStatus | 'Todos'>('Todos')
+  const [activeCategory, setActiveCategory] = useState<ProjectCategory | 'all'>('all')
+  const [activeStatus, setActiveStatus] = useState<ProjectStatus | 'all'>('all')
+  const projects = t('projects.items', { returnObjects: true }) as Project[]
+  const categoryIds = Array.from(
+    new Set(projects.map((project) => project.category)),
+  )
 
   const filteredProjects = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase()
 
     return projects.filter((project) => {
+      const categoryLabel = t(`projects.categories.${project.category}`)
+      const statusLabel = t(`projects.statuses.${project.status}`)
       const matchesCategory =
-        activeCategory === 'Todos' || project.category === activeCategory
-      const matchesStatus = activeStatus === 'Todos' || project.status === activeStatus
+        activeCategory === 'all' || project.category === activeCategory
+      const matchesStatus = activeStatus === 'all' || project.status === activeStatus
       const searchableContent = [
         project.name,
-        project.category,
-        project.status,
+        categoryLabel,
+        statusLabel,
         project.year,
         project.summary,
         project.problem,
@@ -179,7 +150,7 @@ export function ProjectsPage() {
 
       return matchesCategory && matchesStatus && matchesQuery
     })
-  }, [activeCategory, activeStatus, query])
+  }, [activeCategory, activeStatus, projects, query, t])
 
   return (
     <main className="flex flex-1 flex-col bg-background">
@@ -191,39 +162,45 @@ export function ProjectsPage() {
               about/projects.tsx
             </div>
             <p className="text-sm text-muted-foreground">
-              {filteredProjects.length} de {projects.length} projetos exibidos
+              {t('projects.count', {
+                shown: filteredProjects.length,
+                total: projects.length,
+              })}
             </p>
           </div>
 
           <div className="grid gap-6 lg:grid-cols-[1fr_320px] lg:items-end">
             <div className="space-y-3">
               <h1 className="max-w-3xl text-4xl font-semibold tracking-normal text-foreground md:text-5xl">
-                Projetos e repositorios publicos
+                {t('projects.title')}
               </h1>
               <p className="max-w-3xl text-lg leading-8 text-muted-foreground">
-                Projetos publicos conectados ao meu repertorio em WordPress,
-                desenvolvimento web, JavaScript e portfolio. Trabalhos
-                profissionais, estudos internos e projetos em desenvolvimento
-                ficam em repositorios privados.
+                {t('projects.intro')}
               </p>
             </div>
 
             <div className="grid grid-cols-3 gap-3 rounded-md border bg-card p-4">
               <div>
                 <p className="text-2xl font-semibold">{projects.length}</p>
-                <p className="mt-1 text-xs text-muted-foreground">Itens</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {t('projects.stats.items')}
+                </p>
               </div>
               <div>
                 <p className="text-2xl font-semibold">
                   {projects.filter((project) => project.repository).length}
                 </p>
-                <p className="mt-1 text-xs text-muted-foreground">Publicos</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {t('projects.stats.public')}
+                </p>
               </div>
               <div>
                 <p className="text-2xl font-semibold">
-                  {projects.filter((project) => project.status === 'Privado').length}
+                  {projects.filter((project) => project.status === 'private').length}
                 </p>
-                <p className="mt-1 text-xs text-muted-foreground">Privados</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {t('projects.stats.private')}
+                </p>
               </div>
             </div>
           </div>
@@ -235,10 +212,10 @@ export function ProjectsPage() {
           <label className="relative block">
             <SearchIcon className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              aria-label="Buscar projetos"
+              aria-label={t('projects.search')}
               className="h-9 rounded-md border-border bg-muted/30 pl-9"
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Buscar projetos"
+              placeholder={t('projects.search')}
               value={query}
             />
           </label>
@@ -246,38 +223,46 @@ export function ProjectsPage() {
           <div className="grid gap-3">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="mr-1 text-xs font-medium uppercase text-muted-foreground">
-                Categoria
+                {t('projects.category')}
               </span>
-              {categories.map((category) => (
-                <Button
-                  key={category}
-                  className="h-7 rounded-md px-2 text-xs"
-                  onClick={() => setActiveCategory(category)}
-                  size="xs"
-                  type="button"
-                  variant={activeCategory === category ? 'secondary' : 'ghost'}
-                >
-                  {category}
-                </Button>
-              ))}
+              {(['all', ...categoryIds] as Array<ProjectCategory | 'all'>).map(
+                (category) => (
+                  <Button
+                    key={category}
+                    className="h-7 rounded-md px-2 text-xs"
+                    onClick={() => setActiveCategory(category)}
+                    size="xs"
+                    type="button"
+                    variant={activeCategory === category ? 'secondary' : 'ghost'}
+                  >
+                    {category === 'all'
+                      ? t('projects.all')
+                      : t(`projects.categories.${category}`)}
+                  </Button>
+                ),
+              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="mr-1 text-xs font-medium uppercase text-muted-foreground">
-                Status
+                {t('projects.status')}
               </span>
-              {statuses.map((status) => (
-                <Button
-                  key={status}
-                  className="h-7 rounded-md px-2 text-xs"
-                  onClick={() => setActiveStatus(status)}
-                  size="xs"
-                  type="button"
-                  variant={activeStatus === status ? 'secondary' : 'ghost'}
-                >
-                  {status}
-                </Button>
-              ))}
+              {(['all', ...statusIds] as Array<ProjectStatus | 'all'>).map(
+                (status) => (
+                  <Button
+                    key={status}
+                    className="h-7 rounded-md px-2 text-xs"
+                    onClick={() => setActiveStatus(status)}
+                    size="xs"
+                    type="button"
+                    variant={activeStatus === status ? 'secondary' : 'ghost'}
+                  >
+                    {status === 'all'
+                      ? t('projects.all')
+                      : t(`projects.statuses.${status}`)}
+                  </Button>
+                ),
+              )}
             </div>
           </div>
         </PageContainer>
@@ -295,7 +280,7 @@ export function ProjectsPage() {
                   <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                     <span className="inline-flex items-center gap-1.5">
                       <Layers3Icon className="size-4" />
-                      {project.category}
+                      {t(`projects.categories.${project.category}`)}
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <CalendarIcon className="size-4" />
@@ -307,8 +292,8 @@ export function ProjectsPage() {
                   </h2>
                 </div>
                 <span className="inline-flex w-fit items-center gap-1.5 rounded-md border bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground">
-                  {project.status === 'Privado' ? <LockIcon className="size-3" /> : null}
-                  {project.status}
+                  {project.status === 'private' ? <LockIcon className="size-3" /> : null}
+                  {t(`projects.statuses.${project.status}`)}
                 </span>
               </div>
 
@@ -320,7 +305,7 @@ export function ProjectsPage() {
                 <section className="rounded-md border bg-background/40 p-4">
                   <div className="flex items-center gap-2 text-sm font-medium">
                     <Code2Icon className="size-4 text-muted-foreground" />
-                    Contexto
+                    {t('projects.context')}
                   </div>
                   <p className="mt-2 text-sm leading-6 text-muted-foreground">
                     {project.problem}
@@ -329,7 +314,7 @@ export function ProjectsPage() {
                 <section className="rounded-md border bg-background/40 p-4">
                   <div className="flex items-center gap-2 text-sm font-medium">
                     <RocketIcon className="size-4 text-muted-foreground" />
-                    Resultado
+                    {t('projects.result')}
                   </div>
                   <p className="mt-2 text-sm leading-6 text-muted-foreground">
                     {project.result}
@@ -340,7 +325,7 @@ export function ProjectsPage() {
               <div className="mt-6">
                 <div className="flex items-center gap-2 text-sm font-medium">
                   <SparklesIcon className="size-4 text-muted-foreground" />
-                  Destaques
+                  {t('projects.highlights')}
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {project.highlights.map((highlight) => (
@@ -366,11 +351,12 @@ export function ProjectsPage() {
               </div>
 
               <div className="mt-auto flex flex-wrap gap-2 border-t pt-5">
+                <ProjectImagesDialog project={project} />
                 {project.repository ? (
                   <Button asChild size="sm" variant="outline">
                     <a href={project.repository} rel="noreferrer" target="_blank">
                       <FolderGit2Icon className="size-4" />
-                      Repositorio
+                      {t('projects.repository')}
                     </a>
                   </Button>
                 ) : null}
@@ -378,7 +364,7 @@ export function ProjectsPage() {
                   <Button asChild size="sm" variant="secondary">
                     <a href={project.preview} rel="noreferrer" target="_blank">
                       <ArrowUpRightIcon className="size-4" />
-                      Preview
+                      {t('projects.preview')}
                     </a>
                   </Button>
                 ) : null}
