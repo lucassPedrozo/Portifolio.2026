@@ -8,6 +8,7 @@ import {
 import { useTranslation } from 'react-i18next'
 
 import { PageContainer } from '@/components/page-container'
+import { TechIconGroup } from '@/components/tech-icon'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
@@ -184,14 +185,19 @@ export function StacksPage() {
               className="flex min-h-[420px] flex-col rounded-lg border bg-card p-5 text-card-foreground"
             >
               <div className="flex items-start justify-between gap-4">
-                <div>
+                <div className="flex min-w-0 items-start gap-3">
+                  <div className="mt-1 flex h-10 min-w-10 shrink-0 items-center justify-center rounded-md border bg-background/60 px-2">
+                    <TechIconGroup label={stack.name} size="md" />
+                  </div>
+                  <div className="min-w-0">
                   <p className="text-sm font-medium text-muted-foreground">
                     {t(`stacks.categories.${stack.category}`)} /{' '}
                     {t(`stacks.types.${stack.type}`)}
                   </p>
-                  <h2 className="mt-1 text-2xl font-semibold tracking-normal">
+                  <h2 className="mt-1 text-2xl font-semibold tracking-normal break-words">
                     {stack.name}
                   </h2>
+                  </div>
                 </div>
                 <span className="rounded-md border bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground">
                   {t(`stacks.levels.${stack.level}`)}
@@ -205,8 +211,9 @@ export function StacksPage() {
                 {stack.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="rounded-md border px-2.5 py-1 text-xs text-muted-foreground"
+                    className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs text-muted-foreground"
                   >
+                    <TechIconGroup label={tag} />
                     {tag}
                   </span>
                 ))}

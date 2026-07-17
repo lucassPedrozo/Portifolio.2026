@@ -1,12 +1,13 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowUpRightIcon,
   CalendarIcon,
   Code2Icon,
+  FileTextIcon,
   FolderGit2Icon,
   ImagesIcon,
   Layers3Icon,
-  LockIcon,
+  Loader2Icon,
   RocketIcon,
   SearchIcon,
   SparklesIcon,
@@ -14,6 +15,7 @@ import {
 import { useTranslation } from 'react-i18next'
 
 import { PageContainer } from '@/components/page-container'
+import { TechIconGroup } from '@/components/tech-icon'
 import { Button } from '@/components/ui/button'
 import {
   Carousel,
@@ -31,6 +33,13 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import {
+  fetchGitHubReadme,
+  getGitHubRepositoryInfo,
+  getRawRepositoryAssetUrl,
+  parseProjectReadmeHook,
+  type ProjectReadmeHook,
+} from '@/lib/project-readme'
 
 type ProjectStatus = 'published' | 'evolving' | 'study' | 'private'
 type ProjectCategory =
@@ -55,11 +64,70 @@ type Project = {
   preview?: string
 }
 
+type ProjectReadmeState = {
+  branch?: string
+  hook?: ProjectReadmeHook
+  markdown?: string
+  status: 'idle' | 'loading' | 'success' | 'error'
+}
+
+type ProjectViewModel = Project & {
+  branch?: string
+  displayCategory: string
+  hookImages: string[]
+  readmeMarkdown?: string
+  readmeStatus: ProjectReadmeState['status']
+}
+
 const statusIds: ProjectStatus[] = ['published', 'evolving', 'study', 'private']
+const publicStatusIds = statusIds.filter((status) => status !== 'private')
 const placeholderImages = ['overview', 'detail', 'mobile']
 
-function ProjectImagesDialog({ project }: { project: Project }) {
+function ProjectImage({
+  alt,
+  label,
+  src,
+}: {
+  alt: string
+  label: string
+  src: string
+}) {
   const { t } = useTranslation()
+  const [hasError, setHasError] = useState(false)
+
+  if (hasError) {
+    return (
+      <div className="grid aspect-video place-items-center bg-[linear-gradient(135deg,var(--muted)_0%,var(--background)_45%,var(--muted)_100%)]">
+        <div className="flex max-w-sm flex-col items-center gap-2 px-6 text-center text-muted-foreground">
+          <ImagesIcon className="size-10" />
+          <span className="text-sm font-medium">
+            {t('projects.images.unavailable')}
+          </span>
+          <span className="break-all text-xs">{label}</span>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <img
+      alt={alt}
+      className="aspect-video w-full object-cover"
+      onError={() => setHasError(true)}
+      src={src}
+    />
+  )
+}
+
+function ProjectImagesDialog({ project }: { project: ProjectViewModel }) {
+  const { t } = useTranslation()
+  const repository = getGitHubRepositoryInfo(project.repository)
+  const projectImages =
+    repository && project.branch
+      ? project.hookImages.map((image) =>
+          getRawRepositoryAssetUrl(repository, image, project.branch),
+        )
+      : []
 
   return (
     <Dialog>
@@ -79,30 +147,50 @@ function ProjectImagesDialog({ project }: { project: Project }) {
 
         <Carousel className="mt-1" opts={{ loop: true }}>
           <CarouselContent>
-            {placeholderImages.map((imageId, index) => (
-              <CarouselItem key={`${project.name}-${imageId}`}>
-                <figure className="overflow-hidden rounded-md border bg-muted">
-                  <div className="grid aspect-video place-items-center bg-[linear-gradient(135deg,var(--muted)_0%,var(--background)_45%,var(--muted)_100%)]">
-                    <div className="flex flex-col items-center gap-2 text-muted-foreground">
-                      <ImagesIcon className="size-10" />
-                      <span className="text-sm font-medium">
-                        {t('projects.images.placeholder', {
-                          index: index + 1,
-                        })}
-                      </span>
-                    </div>
-                  </div>
-                  <figcaption className="flex items-center justify-between gap-3 border-t bg-card px-4 py-3 text-sm">
-                    <span className="font-medium">
-                      {t(`projects.images.slides.${imageId}`)}
-                    </span>
-                    <span className="text-muted-foreground">
-                      {index + 1}/{placeholderImages.length}
-                    </span>
-                  </figcaption>
-                </figure>
-              </CarouselItem>
-            ))}
+            {projectImages.length > 0
+              ? projectImages.map((imageUrl, index) => (
+                  <CarouselItem key={imageUrl}>
+                    <figure className="overflow-hidden rounded-md border bg-muted">
+                      <ProjectImage
+                        alt={`${project.name} ${index + 1}`}
+                        label={project.hookImages[index]}
+                        src={imageUrl}
+                      />
+                      <figcaption className="flex items-center justify-between gap-3 border-t bg-card px-4 py-3 text-sm">
+                        <span className="truncate font-medium">
+                          {project.hookImages[index]}
+                        </span>
+                        <span className="text-muted-foreground">
+                          {index + 1}/{projectImages.length}
+                        </span>
+                      </figcaption>
+                    </figure>
+                  </CarouselItem>
+                ))
+              : placeholderImages.map((imageId, index) => (
+                  <CarouselItem key={`${project.name}-${imageId}`}>
+                    <figure className="overflow-hidden rounded-md border bg-muted">
+                      <div className="grid aspect-video place-items-center bg-[linear-gradient(135deg,var(--muted)_0%,var(--background)_45%,var(--muted)_100%)]">
+                        <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                          <ImagesIcon className="size-10" />
+                          <span className="text-sm font-medium">
+                            {t('projects.images.placeholder', {
+                              index: index + 1,
+                            })}
+                          </span>
+                        </div>
+                      </div>
+                      <figcaption className="flex items-center justify-between gap-3 border-t bg-card px-4 py-3 text-sm">
+                        <span className="font-medium">
+                          {t(`projects.images.slides.${imageId}`)}
+                        </span>
+                        <span className="text-muted-foreground">
+                          {index + 1}/{placeholderImages.length}
+                        </span>
+                      </figcaption>
+                    </figure>
+                  </CarouselItem>
+                ))}
           </CarouselContent>
           <CarouselPrevious />
           <CarouselNext />
@@ -112,28 +200,170 @@ function ProjectImagesDialog({ project }: { project: Project }) {
   )
 }
 
+function ProjectReadmeDialog({ project }: { project: ProjectViewModel }) {
+  const { t } = useTranslation()
+
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button size="sm" type="button" variant="outline">
+          {project.readmeStatus === 'loading' ? (
+            <Loader2Icon className="size-4 animate-spin" />
+          ) : (
+            <FileTextIcon className="size-4" />
+          )}
+          {t('projects.readme.open')}
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-h-[82vh] overflow-hidden sm:max-w-3xl">
+        <DialogHeader>
+          <DialogTitle>{project.name}/README.md</DialogTitle>
+          <DialogDescription>{t('projects.readme.description')}</DialogDescription>
+        </DialogHeader>
+
+        {project.readmeMarkdown ? (
+          <pre className="max-h-[60vh] overflow-auto rounded-md border bg-muted/30 p-4 text-sm leading-6 whitespace-pre-wrap text-muted-foreground">
+            {project.readmeMarkdown}
+          </pre>
+        ) : (
+          <div className="grid min-h-40 place-items-center rounded-md border bg-muted/30 text-sm text-muted-foreground">
+            {project.readmeStatus === 'loading'
+              ? t('projects.readme.loading')
+              : t('projects.readme.unavailable')}
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function mergeProjectWithReadme(
+  project: Project,
+  readme: ProjectReadmeState | undefined,
+  displayCategory: string,
+): ProjectViewModel {
+  const hook = readme?.hook
+
+  return {
+    ...project,
+    branch: readme?.branch,
+    displayCategory: hook?.category ?? displayCategory,
+    hookImages: hook?.images ?? [],
+    readmeMarkdown: readme?.markdown,
+    readmeStatus: readme?.status ?? 'idle',
+    summary: hook?.summary ?? project.summary,
+    problem: hook?.context ?? project.problem,
+    result: hook?.result ?? project.result,
+    highlights: hook?.highlights.length ? hook.highlights : project.highlights,
+    stack: hook?.stacks.length ? hook.stacks : project.stack,
+  }
+}
+
 export function ProjectsPage() {
   const { t } = useTranslation()
   const [query, setQuery] = useState('')
   const [activeCategory, setActiveCategory] = useState<ProjectCategory | 'all'>('all')
   const [activeStatus, setActiveStatus] = useState<ProjectStatus | 'all'>('all')
-  const projects = t('projects.items', { returnObjects: true }) as Project[]
-  const categoryIds = Array.from(
-    new Set(projects.map((project) => project.category)),
+  const [readmes, setReadmes] = useState<Record<string, ProjectReadmeState>>({})
+  const requestedReadmesRef = useRef(new Set<string>())
+  const projects = useMemo(
+    () => t('projects.items', { returnObjects: true }) as Project[],
+    [t],
   )
+  const publicProjects = useMemo(
+    () =>
+      projects.filter(
+        (project) => project.status !== 'private' && project.category !== 'private',
+      ),
+    [projects],
+  )
+  const publicProjectKeys = useMemo(
+    () => publicProjects.map((project) => project.repository ?? project.name),
+    [publicProjects],
+  )
+  const categoryIds = Array.from(
+    new Set(publicProjects.map((project) => project.category)),
+  )
+  const visibleProjects = useMemo(
+    () =>
+      publicProjects.map((project) =>
+        mergeProjectWithReadme(
+          project,
+          readmes[project.repository ?? project.name],
+          t(`projects.categories.${project.category}`),
+        ),
+      ),
+    [publicProjects, readmes, t],
+  )
+
+  useEffect(() => {
+    const projectsToFetch = publicProjects.filter((project) => {
+      const key = project.repository ?? project.name
+
+      return project.repository && !requestedReadmesRef.current.has(key)
+    })
+
+    if (projectsToFetch.length === 0) {
+      return
+    }
+
+    setReadmes((currentReadmes) => {
+      const nextReadmes = { ...currentReadmes }
+
+      for (const project of projectsToFetch) {
+        const key = project.repository ?? project.name
+
+        requestedReadmesRef.current.add(key)
+        nextReadmes[key] = { status: 'loading' }
+      }
+
+      return nextReadmes
+    })
+
+    for (const project of projectsToFetch) {
+      const repository = getGitHubRepositoryInfo(project.repository)
+      const key = project.repository ?? project.name
+
+      if (!repository) {
+        setReadmes((currentReadmes) => ({
+          ...currentReadmes,
+          [key]: { status: 'error' },
+        }))
+        continue
+      }
+
+      fetchGitHubReadme(repository)
+        .then(({ branch, markdown }) => {
+          setReadmes((currentReadmes) => ({
+            ...currentReadmes,
+            [key]: {
+              branch,
+              hook: parseProjectReadmeHook(markdown) ?? undefined,
+              markdown,
+              status: 'success',
+            },
+          }))
+        })
+        .catch(() => {
+          setReadmes((currentReadmes) => ({
+            ...currentReadmes,
+            [key]: { status: 'error' },
+          }))
+        })
+    }
+  }, [publicProjectKeys, publicProjects])
 
   const filteredProjects = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase()
 
-    return projects.filter((project) => {
-      const categoryLabel = t(`projects.categories.${project.category}`)
+    return visibleProjects.filter((project) => {
       const statusLabel = t(`projects.statuses.${project.status}`)
       const matchesCategory =
         activeCategory === 'all' || project.category === activeCategory
       const matchesStatus = activeStatus === 'all' || project.status === activeStatus
       const searchableContent = [
         project.name,
-        categoryLabel,
+        project.displayCategory,
         statusLabel,
         project.year,
         project.summary,
@@ -150,7 +380,7 @@ export function ProjectsPage() {
 
       return matchesCategory && matchesStatus && matchesQuery
     })
-  }, [activeCategory, activeStatus, projects, query, t])
+  }, [activeCategory, activeStatus, query, t, visibleProjects])
 
   return (
     <main className="flex flex-1 flex-col bg-background">
@@ -164,7 +394,7 @@ export function ProjectsPage() {
             <p className="text-sm text-muted-foreground">
               {t('projects.count', {
                 shown: filteredProjects.length,
-                total: projects.length,
+                total: publicProjects.length,
               })}
             </p>
           </div>
@@ -179,27 +409,19 @@ export function ProjectsPage() {
               </p>
             </div>
 
-            <div className="grid grid-cols-3 gap-3 rounded-md border bg-card p-4">
+            <div className="grid grid-cols-2 gap-3 rounded-md border bg-card p-4">
               <div>
-                <p className="text-2xl font-semibold">{projects.length}</p>
+                <p className="text-2xl font-semibold">{publicProjects.length}</p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {t('projects.stats.items')}
                 </p>
               </div>
               <div>
                 <p className="text-2xl font-semibold">
-                  {projects.filter((project) => project.repository).length}
+                  {publicProjects.filter((project) => project.repository).length}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {t('projects.stats.public')}
-                </p>
-              </div>
-              <div>
-                <p className="text-2xl font-semibold">
-                  {projects.filter((project) => project.status === 'private').length}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {t('projects.stats.private')}
                 </p>
               </div>
             </div>
@@ -247,7 +469,7 @@ export function ProjectsPage() {
               <span className="mr-1 text-xs font-medium uppercase text-muted-foreground">
                 {t('projects.status')}
               </span>
-              {(['all', ...statusIds] as Array<ProjectStatus | 'all'>).map(
+              {(['all', ...publicStatusIds] as Array<ProjectStatus | 'all'>).map(
                 (status) => (
                   <Button
                     key={status}
@@ -280,7 +502,7 @@ export function ProjectsPage() {
                   <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                     <span className="inline-flex items-center gap-1.5">
                       <Layers3Icon className="size-4" />
-                      {t(`projects.categories.${project.category}`)}
+                      {project.displayCategory}
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <CalendarIcon className="size-4" />
@@ -292,7 +514,6 @@ export function ProjectsPage() {
                   </h2>
                 </div>
                 <span className="inline-flex w-fit items-center gap-1.5 rounded-md border bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground">
-                  {project.status === 'private' ? <LockIcon className="size-3" /> : null}
                   {t(`projects.statuses.${project.status}`)}
                 </span>
               </div>
@@ -339,19 +560,21 @@ export function ProjectsPage() {
                 </div>
               </div>
 
-              <div className="mt-6 flex flex-wrap gap-2">
+              <div className="mt-6 mb-6 flex flex-wrap gap-2">
                 {project.stack.map((item) => (
                   <span
                     key={item}
-                    className="rounded-md bg-muted px-2.5 py-1 text-xs text-muted-foreground"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-muted px-2.5 py-1 text-xs text-muted-foreground"
                   >
+                    <TechIconGroup label={item} />
                     {item}
                   </span>
                 ))}
               </div>
 
-              <div className="mt-auto flex flex-wrap gap-2 border-t pt-5">
+              <div className="mt-auto flex flex-wrap gap-2 border-t pt-6">
                 <ProjectImagesDialog project={project} />
+                <ProjectReadmeDialog project={project} />
                 {project.repository ? (
                   <Button asChild size="sm" variant="outline">
                     <a href={project.repository} rel="noreferrer" target="_blank">

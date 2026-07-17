@@ -38,6 +38,9 @@ export const resources = {
       sidebar: {
         about: 'About',
         repositories: 'Repositories',
+        websites: 'Developed websites',
+        websitesNote:
+          'Public links to websites and pages I developed or maintain as portfolio references.',
         privateNote:
           'Projects in progress and study projects are kept in private repositories.',
       },
@@ -117,11 +120,19 @@ export const resources = {
         highlights: 'Highlights',
         repository: 'Repository',
         preview: 'Preview',
+        readme: {
+          open: 'Read README',
+          description:
+            'README loaded from the public repository, without leaving the portfolio.',
+          loading: 'Loading README...',
+          unavailable: 'README unavailable for this project.',
+        },
         images: {
           open: 'Images',
           description:
-            'Placeholder gallery. Later, these images can be synchronized from GitHub.',
+            'Images listed in the project portfolio hook, loaded from the public repository when available.',
           placeholder: 'Placeholder image {{index}}',
+          unavailable: 'Image could not be loaded from the repository path.',
           slides: {
             overview: 'Project overview',
             detail: 'Interface detail',
@@ -531,6 +542,9 @@ export const resources = {
       sidebar: {
         about: 'Sobre',
         repositories: 'Repositorios',
+        websites: 'Sites desenvolvidos',
+        websitesNote:
+          'Links publicos de sites e paginas que desenvolvi ou mantenho como referencias de portfolio.',
         privateNote:
           'Projetos em desenvolvimento e projetos de estudo sao mantidos em repositorios privados.',
       },
@@ -610,11 +624,19 @@ export const resources = {
         highlights: 'Destaques',
         repository: 'Repositorio',
         preview: 'Preview',
+        readme: {
+          open: 'Ler README',
+          description:
+            'README carregado a partir do repositorio publico, sem sair do portfolio.',
+          loading: 'Carregando README...',
+          unavailable: 'README indisponivel para este projeto.',
+        },
         images: {
           open: 'Imagens',
           description:
-            'Galeria com placeholders. Depois, estas imagens poderao ser sincronizadas pelo GitHub.',
+            'Imagens listadas no hook para portfolio do projeto, carregadas do repositorio publico quando disponiveis.',
           placeholder: 'Imagem placeholder {{index}}',
+          unavailable: 'A imagem nao pode ser carregada pelo caminho do repositorio.',
           slides: {
             overview: 'Visao geral do projeto',
             detail: 'Detalhe da interface',

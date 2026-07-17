@@ -17,14 +17,33 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar"
 import { NavUser } from "@/components/nav-user"
-import { ChevronDownIcon, FileIcon, FolderGit2Icon } from "lucide-react"
+import {
+  ChevronDownIcon,
+  FileIcon,
+  FolderGit2Icon,
+  GlobeIcon,
+  InfoIcon,
+} from "lucide-react"
 import { cn } from "@/lib/utils"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 type Repository = {
   name: string
   url: string
   language: string | null
   isFork: boolean
+}
+
+type DevelopedSite = {
+  name: string
+  url: string
+  label: string
+  note: string
 }
 
 const data = {
@@ -141,6 +160,159 @@ const repositories: Repository[] = [
   },
 ]
 
+const developedSites: DevelopedSite[] = [
+  {
+    name: "pedrozo.dev.br",
+    url: "https://pedrozo.dev.br",
+    label: "Portfolio",
+    note: "Dominio pessoal usado como presenca publica e vitrine profissional.",
+  },
+  {
+    name: "landingPage",
+    url: "https://lucasspedrozo.github.io/landingPage/",
+    label: "GitHub Pages",
+    note: "Landing page publica desenvolvida como estudo de publicacao, estrutura e apresentacao web.",
+  },
+  {
+    name: "Portifolio.2026",
+    url: "https://github.com/lucassPedrozo/Portifolio.2026",
+    label: "React",
+    note: "Portfolio atual em formato de repositorio, com paginas de perfil, projetos, stacks e contatos.",
+  },
+  {
+    name: "dimasmoveis.com.br",
+    url: "https://dimasmoveis.com.br",
+    label: "Site institucional",
+    note: "Site publico desenvolvido ou mantido como referencia de portfolio.",
+  },
+  {
+    name: "clarapanificadora.com.br",
+    url: "https://clarapanificadora.com.br",
+    label: "Site institucional",
+    note: "Site publico desenvolvido ou mantido como referencia de portfolio.",
+  },
+  {
+    name: "inventario.luanafreitasadv.com.br",
+    url: "https://inventario.luanafreitasadv.com.br",
+    label: "Landing page",
+    note: "Pagina publica desenvolvida ou mantida como referencia de portfolio.",
+  },
+  {
+    name: "maiton.com.br",
+    url: "https://maiton.com.br",
+    label: "Site institucional",
+    note: "Site publico desenvolvido ou mantido como referencia de portfolio.",
+  },
+  {
+    name: "raaschvisual.com.br",
+    url: "https://raaschvisual.com.br",
+    label: "Site institucional",
+    note: "Site publico desenvolvido ou mantido como referencia de portfolio.",
+  },
+  {
+    name: "rtc.ind.br",
+    url: "https://rtc.ind.br",
+    label: "Site institucional",
+    note: "Site publico desenvolvido ou mantido como referencia de portfolio.",
+  },
+  {
+    name: "recapta.com.br",
+    url: "https://recapta.com.br",
+    label: "Site institucional",
+    note: "Site publico desenvolvido ou mantido como referencia de portfolio.",
+  },
+  {
+    name: "lp.novaesvieiraprojetos.com.br",
+    url: "https://lp.novaesvieiraprojetos.com.br",
+    label: "Landing page",
+    note: "Pagina publica desenvolvida ou mantida como referencia de portfolio.",
+  },
+  {
+    name: "giramar.com.br",
+    url: "https://giramar.com.br",
+    label: "Site institucional",
+    note: "Site publico desenvolvido ou mantido como referencia de portfolio.",
+  },
+  {
+    name: "rdcopias.com.br",
+    url: "https://rdcopias.com.br",
+    label: "Site institucional",
+    note: "Site publico desenvolvido ou mantido como referencia de portfolio.",
+  },
+  {
+    name: "rdprinttech.com.br",
+    url: "https://rdprinttech.com.br",
+    label: "Site institucional",
+    note: "Site publico desenvolvido ou mantido como referencia de portfolio.",
+  },
+  {
+    name: "translodetransportes.com.br",
+    url: "https://translodetransportes.com.br",
+    label: "Site institucional",
+    note: "Site publico desenvolvido ou mantido como referencia de portfolio.",
+  },
+  {
+    name: "barbeariaconfraria.com.br",
+    url: "https://barbeariaconfraria.com.br",
+    label: "Site institucional",
+    note: "Site publico desenvolvido ou mantido como referencia de portfolio.",
+  },
+  {
+    name: "instiel.com",
+    url: "https://instiel.com",
+    label: "Site institucional",
+    note: "Site publico desenvolvido ou mantido como referencia de portfolio.",
+  },
+  {
+    name: "hidraucar.com",
+    url: "https://hidraucar.com",
+    label: "Site institucional",
+    note: "Site publico desenvolvido ou mantido como referencia de portfolio.",
+  },
+  {
+    name: "topfer.ind.br",
+    url: "https://topfer.ind.br",
+    label: "Site institucional",
+    note: "Site publico desenvolvido ou mantido como referencia de portfolio.",
+  },
+  {
+    name: "indenizedpvat.com.br",
+    url: "https://indenizedpvat.com.br",
+    label: "Site institucional",
+    note: "Site publico desenvolvido ou mantido como referencia de portfolio.",
+  },
+  {
+    name: "actusjoinville.com.br",
+    url: "https://actusjoinville.com.br",
+    label: "Site institucional",
+    note: "Site publico desenvolvido ou mantido como referencia de portfolio.",
+  },
+  {
+    name: "dcarvalhos.com.br",
+    url: "https://dcarvalhos.com.br",
+    label: "Site institucional",
+    note: "Site publico desenvolvido ou mantido como referencia de portfolio.",
+  },
+  {
+    name: "cooperpoalog.com.br",
+    url: "https://cooperpoalog.com.br",
+    label: "Site institucional",
+    note: "Site publico desenvolvido ou mantido como referencia de portfolio.",
+  },
+  {
+    name: "adamocozinhabrasileira.com.br",
+    url: "https://adamocozinhabrasileira.com.br",
+    label: "Site institucional",
+    note: "Site publico desenvolvido ou mantido como referencia de portfolio.",
+  },
+  {
+    name: "iconeodontologiajoinville.com.br",
+    url: "https://iconeodontologiajoinville.com.br",
+    label: "Site institucional",
+    note: "Site publico desenvolvido ou mantido como referencia de portfolio.",
+  },
+]
+
 type AppSidebarProps = React.ComponentProps<typeof Sidebar> & {
   activeFile: string
   onSelectFile: (file: string) => void
@@ -154,18 +326,58 @@ const selectableFiles = new Set([
 ])
 
 const publicRepositories = repositories.filter((repository) => !repository.isFork)
-const forkedRepositories = repositories.filter((repository) => repository.isFork)
 
 function RepositoryItem({ repository }: { repository: Repository }) {
   return (
     <SidebarMenuItem>
-      <SidebarMenuButton asChild tooltip={repository.name}>
+      <SidebarMenuButton asChild className="pr-20" tooltip={repository.name}>
         <a href={repository.url} rel="noreferrer" target="_blank">
           <FolderGit2Icon />
-          <span>{repository.name}</span>
+          <span className="min-w-0">{repository.name}</span>
         </a>
       </SidebarMenuButton>
-      <SidebarMenuBadge>{repository.language ?? "repo"}</SidebarMenuBadge>
+      <SidebarMenuBadge className="max-w-16 truncate">
+        {repository.language ?? "repo"}
+      </SidebarMenuBadge>
+    </SidebarMenuItem>
+  )
+}
+
+function DevelopedSiteItem({ site }: { site: DevelopedSite }) {
+  return (
+    <SidebarMenuItem>
+      <div className="grid grid-cols-[minmax(0,1fr)_1.75rem] items-start gap-1">
+        <SidebarMenuButton
+          asChild
+          className="h-auto min-w-0 items-start py-2"
+          tooltip={site.name}
+        >
+          <a href={site.url} rel="noreferrer" target="_blank">
+            <GlobeIcon className="mt-0.5" />
+            <span className="grid min-w-0 gap-0.5">
+              <span className="truncate">{site.name}</span>
+              <span className="truncate text-[11px] font-normal text-sidebar-foreground/55">
+                {site.label}
+              </span>
+            </span>
+          </a>
+        </SidebarMenuButton>
+
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              aria-label={`Observacoes sobre ${site.name}`}
+              className="mt-1 flex size-7 shrink-0 items-center justify-center rounded-md text-sidebar-foreground/60 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-hidden"
+              type="button"
+            >
+              <InfoIcon className="size-3.5" />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="right">
+            <span>{site.note}</span>
+          </TooltipContent>
+        </Tooltip>
+      </div>
     </SidebarMenuItem>
   )
 }
@@ -218,7 +430,8 @@ export function AppSidebar({
   }, [updateCanScrollDown, t])
 
   return (
-    <Sidebar {...props}>
+    <TooltipProvider>
+      <Sidebar {...props}>
       <SidebarContent ref={contentRef} onScroll={updateCanScrollDown}>
         <SidebarGroup>
           <SidebarGroupLabel>{t('sidebar.about')}</SidebarGroupLabel>
@@ -259,11 +472,14 @@ export function AppSidebar({
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel>Forks</SidebarGroupLabel>
+          <SidebarGroupLabel>{t('sidebar.websites')}</SidebarGroupLabel>
           <SidebarGroupContent>
+            <p className="px-2 pb-2 text-xs leading-5 text-sidebar-foreground/60">
+              {t('sidebar.websitesNote')}
+            </p>
             <SidebarMenu>
-              {forkedRepositories.map((repository) => (
-                <RepositoryItem key={repository.name} repository={repository} />
+              {developedSites.map((site) => (
+                <DevelopedSiteItem key={site.name} site={site} />
               ))}
             </SidebarMenu>
           </SidebarGroupContent>
@@ -282,6 +498,7 @@ export function AppSidebar({
         <NavUser />
       </SidebarFooter>
       <SidebarRail />
-    </Sidebar>
+      </Sidebar>
+    </TooltipProvider>
   )
 }
