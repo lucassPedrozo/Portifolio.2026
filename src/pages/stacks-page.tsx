@@ -1,16 +1,35 @@
 import { useMemo, useState } from 'react'
 import {
+  BadgeCheckIcon,
   BriefcaseBusinessIcon,
+  ClockIcon,
   Code2Icon,
-  FolderGit2Icon,
-  SearchIcon,
+  CpuIcon,
+  DatabaseIcon,
+  FileCode2Icon,
+  GaugeIcon,
+  GitBranchIcon,
+  GlobeIcon,
+  LightbulbIcon,
+  MonitorSmartphoneIcon,
+  PlugIcon,
+  RulerIcon,
+  ServerCogIcon,
+  ServerIcon,
+  SignalHighIcon,
+  SignalLowIcon,
+  SignalMediumIcon,
+  TagIcon,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { EmptyState } from '@/components/empty-state'
+import { FilterBar, FilterGroup } from '@/components/filter-bar'
+import { IconTile } from '@/components/icon-tile'
 import { PageContainer } from '@/components/page-container'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { PageHeader } from '@/components/page-header'
+import { Tag } from '@/components/tag'
+import { getTechIcon, type IconComponent } from '@/lib/tech-icons'
 import { stagger } from '@/lib/utils'
 
 type StackLevel = 'advanced' | 'intermediate' | 'exploratory'
@@ -52,6 +71,24 @@ type Stack = {
 
 const levelIds: StackLevel[] = ['advanced', 'intermediate', 'exploratory']
 
+const levelIcons: Record<StackLevel, IconComponent> = {
+  advanced: SignalHighIcon,
+  intermediate: SignalMediumIcon,
+  exploratory: SignalLowIcon,
+}
+
+const categoryIcons: Record<StackCategory, IconComponent> = {
+  erpBackend: ServerCogIcon,
+  database: DatabaseIcon,
+  webDevelopment: GlobeIcon,
+  backend: ServerIcon,
+  frontend: MonitorSmartphoneIcon,
+  integrations: PlugIcon,
+  fundamentals: CpuIcon,
+  tools: GitBranchIcon,
+  engineering: RulerIcon,
+}
+
 export function StacksPage() {
   const { t } = useTranslation()
   const [query, setQuery] = useState('')
@@ -92,171 +129,117 @@ export function StacksPage() {
 
   return (
     <div className="flex flex-1 flex-col bg-background">
-      <section className="border-b px-6 py-8 md:px-10 lg:px-12">
-        <PageContainer className="flex flex-col gap-6">
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div
-              className="animate-rise-in inline-flex w-fit items-center gap-2 rounded-md border bg-muted/40 px-3 py-1 text-sm text-muted-foreground"
-              style={stagger(0)}
-            >
-              <FolderGit2Icon className="size-4" />
-              about/stacks.tsx
-            </div>
-            <p className="text-sm text-muted-foreground">
-              {t('stacks.count', {
-                shown: filteredStacks.length,
-                total: stacks.length,
-              })}
-            </p>
-          </div>
-          <div className="space-y-3">
-            <h1
-              className="animate-rise-in max-w-3xl text-4xl font-semibold tracking-normal text-foreground md:text-5xl"
-              style={stagger(1)}
-            >
-              {t('stacks.title')}
-            </h1>
-            <p
-              className="animate-rise-in max-w-3xl text-lg leading-8 text-muted-foreground"
-              style={stagger(2)}
-            >
-              {t('stacks.intro')}
-            </p>
-          </div>
-        </PageContainer>
-      </section>
+      <PageHeader
+        icon={FileCode2Icon}
+        intro={t('stacks.intro')}
+        meta={t('stacks.count', {
+          shown: filteredStacks.length,
+          total: stacks.length,
+        })}
+        path="about/stacks.tsx"
+        title={t('stacks.title')}
+      />
 
-      <section className="sticky top-0 z-10 border-b bg-background/95 px-6 py-5 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:px-10 md:py-6 lg:px-12">
-        <PageContainer className="flex flex-col gap-4">
-          <label className="relative block">
-            <SearchIcon className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              aria-label={t('stacks.search')}
-              className="h-9 rounded-md border-border bg-muted/30 pl-9"
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={t('stacks.search')}
-              value={query}
-            />
-          </label>
-
-          <div className="grid gap-3">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 text-xs font-medium uppercase text-muted-foreground">
-                {t('stacks.category')}
-              </span>
-              {(['all', ...categoryIds] as Array<StackCategory | 'all'>).map(
-                (category) => (
-                  <Button
-                    key={category}
-                    className="h-7 rounded-md px-2 text-xs"
-                    onClick={() => setActiveCategory(category)}
-                    size="xs"
-                    type="button"
-                    variant={activeCategory === category ? 'secondary' : 'ghost'}
-                  >
-                    {category === 'all'
-                      ? t('stacks.allCategories')
-                      : t(`stacks.categories.${category}`)}
-                  </Button>
-                ),
-              )}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 text-xs font-medium uppercase text-muted-foreground">
-                {t('stacks.level')}
-              </span>
-              {(['all', ...levelIds] as Array<StackLevel | 'all'>).map(
-                (level) => (
-                  <Button
-                    key={level}
-                    className="h-7 rounded-md px-2 text-xs"
-                    onClick={() => setActiveLevel(level)}
-                    size="xs"
-                    type="button"
-                    variant={activeLevel === level ? 'secondary' : 'ghost'}
-                  >
-                    {level === 'all'
-                      ? t('stacks.allLevels')
-                      : t(`stacks.levels.${level}`)}
-                  </Button>
-                ),
-              )}
-            </div>
-          </div>
-        </PageContainer>
-      </section>
+      <FilterBar
+        onQueryChange={setQuery}
+        query={query}
+        searchLabel={t('stacks.search')}
+      >
+        <FilterGroup
+          icon={TagIcon}
+          label={t('stacks.category')}
+          onChange={setActiveCategory}
+          options={[
+            { id: 'all' as const, label: t('stacks.allCategories') },
+            ...categoryIds.map((id) => ({ id, label: t(`stacks.categories.${id}`) })),
+          ]}
+          value={activeCategory}
+        />
+        <FilterGroup
+          icon={GaugeIcon}
+          label={t('stacks.level')}
+          onChange={setActiveLevel}
+          options={[
+            { id: 'all' as const, label: t('stacks.allLevels') },
+            ...levelIds.map((id) => ({ id, label: t(`stacks.levels.${id}`) })),
+          ]}
+          value={activeLevel}
+        />
+      </FilterBar>
 
       <section className="px-6 py-8 md:px-10 lg:px-12">
         {/* Remount on filter change so the visible cards replay their entrance. */}
         <PageContainer
           key={`${activeCategory}-${activeLevel}`}
-          className="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
+          className="grid gap-4 @2xl/main:grid-cols-2 @6xl/main:grid-cols-3"
         >
-          {filteredStacks.map((stack, index) => (
-            <article
-              key={stack.name}
-              className="animate-rise-in card-hover flex min-h-[420px] flex-col rounded-lg border bg-card p-5 text-card-foreground"
-              style={stagger(index + 2)}
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">
-                    {t(`stacks.categories.${stack.category}`)} /{' '}
-                    {t(`stacks.types.${stack.type}`)}
-                  </p>
-                  <h2 className="mt-1 text-2xl font-semibold tracking-normal">
-                    {stack.name}
-                  </h2>
-                </div>
-                <span className="rounded-md border bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground">
-                  {t(`stacks.levels.${stack.level}`)}
-                </span>
-              </div>
+          {filteredStacks.map((stack, index) => {
+            const LevelIcon = levelIcons[stack.level]
 
-              <div className="mt-4 flex flex-wrap gap-2">
-                <span className="rounded-md bg-muted px-2.5 py-1 text-xs text-muted-foreground">
-                  {stack.years}
-                </span>
-                {stack.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-md border px-2.5 py-1 text-xs text-muted-foreground"
-                  >
-                    {tag}
+            return (
+              <article
+                key={stack.name}
+                className="animate-rise-in card-hover flex flex-col rounded-lg border bg-card p-5 text-card-foreground"
+                style={stagger(index + 2)}
+              >
+                <div className="flex items-center justify-between gap-4">
+                  <IconTile
+                    icon={getTechIcon(stack.name) ?? categoryIcons[stack.category] ?? Code2Icon}
+                    size="lg"
+                  />
+                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md border bg-muted/40 px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                    <LevelIcon className="size-3.5 text-brand-ink" />
+                    {t(`stacks.levels.${stack.level}`)}
                   </span>
-                ))}
-              </div>
-
-              <div className="mt-6 space-y-5">
-                <section>
-                  <div className="flex items-center gap-2 text-sm font-medium">
-                    <BriefcaseBusinessIcon className="size-4 text-muted-foreground" />
-                    {t('stacks.experience')}
-                  </div>
-                  <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                    {stack.experience}
-                  </p>
-                </section>
-
-                <section>
-                  <div className="flex items-center gap-2 text-sm font-medium">
-                    <Code2Icon className="size-4 text-muted-foreground" />
-                    {t('stacks.reason')}
-                  </div>
-                  <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                    {stack.reason}
-                  </p>
-                </section>
-              </div>
-
-              <div className="mt-auto border-t pt-5">
-                <p className="text-sm leading-6 text-muted-foreground">
-                  {stack.proof}
+                </div>
+                <p className="mt-4 text-sm text-muted-foreground">
+                  {t(`stacks.categories.${stack.category}`)} /{' '}
+                  {t(`stacks.types.${stack.type}`)}
                 </p>
-              </div>
-            </article>
-          ))}
+                <h2 className="mt-1 text-2xl font-semibold tracking-normal">
+                  {stack.name}
+                </h2>
+
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Tag icon={ClockIcon} variant="muted">
+                    {stack.years}
+                  </Tag>
+                  {stack.tags.map((tag) => (
+                    <Tag key={tag}>{tag}</Tag>
+                  ))}
+                </div>
+
+                <div className="mt-6 mb-6 space-y-5">
+                  <section>
+                    <div className="flex items-center gap-2 text-sm font-medium">
+                      <BriefcaseBusinessIcon className="size-4 text-muted-foreground" />
+                      {t('stacks.experience')}
+                    </div>
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                      {stack.experience}
+                    </p>
+                  </section>
+
+                  <section>
+                    <div className="flex items-center gap-2 text-sm font-medium">
+                      <LightbulbIcon className="size-4 text-muted-foreground" />
+                      {t('stacks.reason')}
+                    </div>
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                      {stack.reason}
+                    </p>
+                  </section>
+                </div>
+
+                <div className="mt-auto flex gap-2.5 border-t pt-5">
+                  <BadgeCheckIcon className="mt-1 size-4 shrink-0 text-brand-ink" />
+                  <p className="text-sm leading-6 text-muted-foreground">
+                    {stack.proof}
+                  </p>
+                </div>
+              </article>
+            )
+          })}
           {filteredStacks.length === 0 ? (
             <EmptyState
               actionLabel={t('stacks.clearFilters')}

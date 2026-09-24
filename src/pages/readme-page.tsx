@@ -1,15 +1,33 @@
 import {
+  AtSignIcon,
   BriefcaseBusinessIcon,
+  Building2Icon,
+  CalendarDaysIcon,
+  ClockIcon,
+  Code2Icon,
   DownloadIcon,
-  FolderGit2Icon,
-  LinkIcon,
+  FactoryIcon,
+  FileTextIcon,
+  GraduationCapIcon,
+  Layers3Icon,
+  LightbulbIcon,
+  ListChecksIcon,
   MailIcon,
   MapPinIcon,
+  ServerCogIcon,
+  TargetIcon,
+  UserRoundIcon,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { FaLinkedin } from 'react-icons/fa6'
+import { SiDassaultsystemes, SiGithub, SiWordpress } from 'react-icons/si'
 
+import { CardTitle, IconTile, SectionHeading } from '@/components/icon-tile'
 import { PageContainer } from '@/components/page-container'
+import { MetaItem, PageHeader } from '@/components/page-header'
+import { Tag } from '@/components/tag'
 import { Button } from '@/components/ui/button'
+import { getTechIcon } from '@/lib/tech-icons'
 import { stagger } from '@/lib/utils'
 
 const skills = [
@@ -27,6 +45,30 @@ const skills = [
   'APIs REST',
 ]
 
+const contactLinks = [
+  {
+    icon: MailIcon,
+    label: 'lucas.pedr.soares@gmail.com',
+    href: 'mailto:lucas.pedr.soares@gmail.com',
+  },
+  {
+    icon: FaLinkedin,
+    label: 'linkedin.com/in/lucaspedrozo',
+    href: 'https://www.linkedin.com/in/lucaspedrozo/',
+  },
+  {
+    icon: SiGithub,
+    label: 'github.com/lucassPedrozo',
+    href: 'https://github.com/lucassPedrozo',
+  },
+]
+
+// One icon per highlight, in the order they appear in the locale files.
+const highlightIcons = [BriefcaseBusinessIcon, Code2Icon, LightbulbIcon]
+
+// Main tool of each role, in experience order: WordPress, ERP, SolidWorks, production.
+const experienceIcons = [SiWordpress, ServerCogIcon, SiDassaultsystemes, FactoryIcon]
+
 type Experience = {
   company: string
   period: string
@@ -40,93 +82,69 @@ export function ReadmePage() {
   const experiences = t('readme.experiences', {
     returnObjects: true,
   }) as Experience[]
+  const summary = [
+    {
+      icon: ClockIcon,
+      label: t('readme.summaryExperience'),
+      value: t('readme.summaryExperienceValue'),
+    },
+    { icon: TargetIcon, label: t('readme.summaryFocus'), value: 'Software / Web' },
+    { icon: GraduationCapIcon, label: t('readme.summaryFormation'), value: 'UFSC' },
+  ]
 
   return (
     <div className="flex flex-1 flex-col bg-background">
-      <section className="border-b px-6 py-8 md:px-10 lg:px-12">
-        <PageContainer className="flex flex-col gap-6">
-          <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-            <div className="space-y-4">
-              <div className="space-y-3">
-                <div
-                  className="animate-rise-in inline-flex w-fit items-center gap-2 rounded-md border bg-muted/40 px-3 py-1 text-sm text-muted-foreground"
-                  style={stagger(0)}
-                >
-                  <FolderGit2Icon className="size-4" />
-                  about/README.md
-                </div>
-                <h1
-                  className="animate-rise-in max-w-3xl text-4xl font-semibold tracking-normal text-foreground md:text-5xl"
-                  style={stagger(1)}
-                >
-                  Lucas Pedrozo Soares
-                </h1>
-                <p
-                  className="animate-rise-in max-w-3xl text-lg leading-8 text-muted-foreground"
-                  style={stagger(2)}
-                >
-                  {t('readme.hero')}
-                </p>
-              </div>
-              <div
-                className="animate-rise-in flex flex-wrap gap-2"
-                style={stagger(3)}
-              >
-                <Button asChild>
-                  <a download href={t('readme.cvFile')}>
-                    <DownloadIcon />
-                    {t('readme.downloadCv')}
-                  </a>
-                </Button>
-                <Button asChild variant="outline">
-                  <a href="mailto:lucas.pedr.soares@gmail.com">
-                    <MailIcon />
-                    {t('readme.getInTouch')}
-                  </a>
-                </Button>
-              </div>
-            </div>
+      <PageHeader
+        actions={
+          <>
+            <Button asChild>
+              <a download href={t('readme.cvFile')}>
+                <DownloadIcon />
+                {t('readme.downloadCv')}
+              </a>
+            </Button>
+            <Button asChild variant="outline">
+              <a href="mailto:lucas.pedr.soares@gmail.com">
+                <MailIcon />
+                {t('readme.getInTouch')}
+              </a>
+            </Button>
+          </>
+        }
+        icon={FileTextIcon}
+        intro={t('readme.hero')}
+        meta={
+          <>
+            <MetaItem icon={MapPinIcon}>Joinville, SC</MetaItem>
+            <MetaItem icon={BriefcaseBusinessIcon}>Software · WordPress · ERP</MetaItem>
+          </>
+        }
+        path="about/README.md"
+        title="Lucas Pedrozo Soares"
+      >
+        <div className="grid gap-3 @3xl/main:grid-cols-3">
+          {highlights.map((item, index) => (
             <div
-              className="animate-rise-in flex flex-wrap gap-2 text-sm text-muted-foreground"
-              style={stagger(4)}
+              key={item}
+              className="animate-rise-in card-hover flex flex-col gap-3 rounded-lg border bg-card p-4 text-card-foreground"
+              style={stagger(index + 4)}
             >
-              <span className="inline-flex items-center gap-2 rounded-md border px-3 py-2">
-                <MapPinIcon className="size-4" />
-                Joinville, SC
-              </span>
-              <span className="inline-flex items-center gap-2 rounded-md border px-3 py-2">
-                <BriefcaseBusinessIcon className="size-4" />
-                Software | WordPress | ERP
-              </span>
+              <IconTile icon={highlightIcons[index] ?? LightbulbIcon} />
+              <p className="text-sm leading-6">{item}</p>
             </div>
-          </div>
-
-          <div className="grid gap-3 md:grid-cols-3">
-            {highlights.map((item, index) => (
-              <p
-                key={item}
-                className="animate-rise-in card-hover rounded-lg border bg-card p-4 text-sm leading-6 text-card-foreground"
-                style={stagger(index + 5)}
-              >
-                {item}
-              </p>
-            ))}
-          </div>
-        </PageContainer>
-      </section>
+          ))}
+        </div>
+      </PageHeader>
 
       <section className="px-6 py-8 md:px-10 lg:px-12">
-        <PageContainer className="grid gap-8 lg:grid-cols-[1.4fr_0.8fr]">
+        <PageContainer className="grid gap-8 @5xl/main:grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)]">
           <div className="space-y-8">
             <section className="space-y-4">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">
-                  {t('readme.aboutLabel')}
-                </p>
-                <h2 className="text-2xl font-semibold tracking-normal">
-                  {t('readme.aboutTitle')}
-                </h2>
-              </div>
+              <SectionHeading
+                eyebrow={t('readme.aboutLabel')}
+                icon={UserRoundIcon}
+                title={t('readme.aboutTitle')}
+              />
               <div
                 className="animate-rise-in card-hover rounded-lg border bg-card p-5 text-card-foreground"
                 style={stagger(5)}
@@ -138,14 +156,11 @@ export function ReadmePage() {
             </section>
 
             <section className="space-y-4">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">
-                  {t('readme.experienceLabel')}
-                </p>
-                <h2 className="text-2xl font-semibold tracking-normal">
-                  {t('readme.experienceTitle')}
-                </h2>
-              </div>
+              <SectionHeading
+                eyebrow={t('readme.experienceLabel')}
+                icon={BriefcaseBusinessIcon}
+                title={t('readme.experienceTitle')}
+              />
               <div className="space-y-3">
                 {experiences.map((experience, index) => (
                   <article
@@ -153,16 +168,18 @@ export function ReadmePage() {
                     className="animate-rise-in card-hover rounded-lg border bg-card p-5"
                     style={stagger(index + 6)}
                   >
-                    <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
-                      <div>
+                    <div className="flex gap-3">
+                      <IconTile icon={experienceIcons[index] ?? Building2Icon} />
+                      <div className="min-w-0">
                         <h3 className="font-semibold">{experience.role}</h3>
-                        <p className="text-sm text-muted-foreground">
-                          {experience.company}
-                        </p>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                          <span>{experience.company}</span>
+                          <span className="inline-flex items-center gap-1.5">
+                            <CalendarDaysIcon className="size-3.5" />
+                            {experience.period}
+                          </span>
+                        </div>
                       </div>
-                      <p className="text-sm text-muted-foreground">
-                        {experience.period}
-                      </p>
                     </div>
                     <p className="mt-4 leading-7 text-muted-foreground">
                       {experience.description}
@@ -171,23 +188,19 @@ export function ReadmePage() {
                 ))}
               </div>
             </section>
-
           </div>
 
-          <aside className="space-y-6">
+          <aside className="grid content-start gap-6 @2xl/main:grid-cols-2 @5xl/main:grid-cols-1">
             <section
               className="animate-rise-in rounded-lg border bg-card p-5"
               style={stagger(6)}
             >
-              <h2 className="text-lg font-semibold tracking-normal">Stack</h2>
+              <CardTitle icon={Layers3Icon}>Stack</CardTitle>
               <div className="mt-4 flex flex-wrap gap-2">
                 {skills.map((skill) => (
-                  <span
-                    key={skill}
-                    className="rounded-md border bg-muted/40 px-3 py-1 text-sm text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground"
-                  >
+                  <Tag key={skill} icon={getTechIcon(skill)} variant="muted">
                     {skill}
-                  </span>
+                  </Tag>
                 ))}
               </div>
             </section>
@@ -196,35 +209,20 @@ export function ReadmePage() {
               className="animate-rise-in rounded-lg border bg-card p-5"
               style={stagger(7)}
             >
-              <h2 className="text-lg font-semibold tracking-normal">
-                {t('readme.contactTitle')}
-              </h2>
+              <CardTitle icon={AtSignIcon}>{t('readme.contactTitle')}</CardTitle>
               <div className="mt-4 space-y-3 text-sm text-muted-foreground">
-                <a
-                  className="group flex items-center gap-2 transition-colors hover:text-foreground"
-                  href="mailto:lucas.pedr.soares@gmail.com"
-                >
-                  <MailIcon className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                  lucas.pedr.soares@gmail.com
-                </a>
-                <a
-                  className="group flex items-center gap-2 transition-colors hover:text-foreground"
-                  href="https://www.linkedin.com/in/lucaspedrozo/"
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  <LinkIcon className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                  linkedin.com/in/lucaspedrozo
-                </a>
-                <a
-                  className="group flex items-center gap-2 transition-colors hover:text-foreground"
-                  href="https://github.com/lucassPedrozo"
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  <FolderGit2Icon className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                  github.com/lucassPedrozo
-                </a>
+                {contactLinks.map(({ icon: Icon, label, href }) => (
+                  <a
+                    key={href}
+                    className="flex min-w-0 items-center gap-2 transition-colors hover:text-foreground"
+                    href={href}
+                    rel={href.startsWith('http') ? 'noreferrer' : undefined}
+                    target={href.startsWith('http') ? '_blank' : undefined}
+                  >
+                    <Icon className="size-4 shrink-0" />
+                    <span className="truncate">{label}</span>
+                  </a>
+                ))}
               </div>
             </section>
 
@@ -232,30 +230,17 @@ export function ReadmePage() {
               className="animate-rise-in rounded-lg border bg-card p-5"
               style={stagger(8)}
             >
-              <h2 className="text-lg font-semibold tracking-normal">
-                {t('readme.summaryTitle')}
-              </h2>
+              <CardTitle icon={ListChecksIcon}>{t('readme.summaryTitle')}</CardTitle>
               <dl className="mt-4 grid gap-3 text-sm">
-                <div className="flex items-center justify-between gap-3">
-                  <dt className="text-muted-foreground">
-                    {t('readme.summaryExperience')}
-                  </dt>
-                  <dd className="font-medium">
-                    {t('readme.summaryExperienceValue')}
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between gap-3">
-                  <dt className="text-muted-foreground">
-                    {t('readme.summaryFocus')}
-                  </dt>
-                  <dd className="font-medium">Software / Web</dd>
-                </div>
-                <div className="flex items-center justify-between gap-3">
-                  <dt className="text-muted-foreground">
-                    {t('readme.summaryFormation')}
-                  </dt>
-                  <dd className="font-medium">UFSC</dd>
-                </div>
+                {summary.map(({ icon: Icon, label, value }) => (
+                  <div key={label} className="flex items-center justify-between gap-3">
+                    <dt className="flex items-center gap-2 text-muted-foreground">
+                      <Icon className="size-4" />
+                      {label}
+                    </dt>
+                    <dd className="font-medium">{value}</dd>
+                  </div>
+                ))}
               </dl>
             </section>
 
@@ -263,9 +248,9 @@ export function ReadmePage() {
               className="animate-rise-in rounded-lg border bg-card p-5"
               style={stagger(9)}
             >
-              <h2 className="text-lg font-semibold tracking-normal">
+              <CardTitle icon={GraduationCapIcon}>
                 {t('readme.formationTitle')}
-              </h2>
+              </CardTitle>
               <p className="mt-4 text-sm leading-6 text-muted-foreground">
                 {t('readme.formationText')}
               </p>

@@ -148,8 +148,9 @@ function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
 
 function CarouselPrevious({
   className,
+  label = "Previous slide",
   ...props
-}: React.ComponentProps<typeof Button>) {
+}: React.ComponentProps<typeof Button> & { label?: string }) {
   const { scrollPrev, canScrollPrev } = useCarousel()
 
   return (
@@ -166,15 +167,16 @@ function CarouselPrevious({
       {...props}
     >
       <ArrowLeftIcon className="size-4" />
-      <span className="sr-only">Previous slide</span>
+      <span className="sr-only">{label}</span>
     </Button>
   )
 }
 
 function CarouselNext({
   className,
+  label = "Next slide",
   ...props
-}: React.ComponentProps<typeof Button>) {
+}: React.ComponentProps<typeof Button> & { label?: string }) {
   const { scrollNext, canScrollNext } = useCarousel()
 
   return (
@@ -191,7 +193,7 @@ function CarouselNext({
       {...props}
     >
       <ArrowRightIcon className="size-4" />
-      <span className="sr-only">Next slide</span>
+      <span className="sr-only">{label}</span>
     </Button>
   )
 }

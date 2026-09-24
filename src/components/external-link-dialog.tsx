@@ -2,7 +2,16 @@ import { ExternalLinkIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { IconTile } from '@/components/icon-tile'
 import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 
 type PendingLink = {
   href: string
@@ -36,7 +45,9 @@ function getExternalLink(anchor: HTMLAnchorElement) {
 
 export function ExternalLinkDialog() {
   const { t } = useTranslation()
+  // Kept separately from `open` so the content stays rendered during the close animation.
   const [pendingLink, setPendingLink] = useState<PendingLink | null>(null)
+  const [open, setOpen] = useState(false)
 
   useEffect(() => {
     const handleClick = (event: MouseEvent) => {
@@ -71,6 +82,7 @@ export function ExternalLinkDialog() {
 
       event.preventDefault()
       setPendingLink(externalLink)
+      setOpen(true)
     }
 
     document.addEventListener('click', handleClick)
@@ -78,86 +90,48 @@ export function ExternalLinkDialog() {
     return () => document.removeEventListener('click', handleClick)
   }, [])
 
-  useEffect(() => {
+  const confirmNavigation = () => {
     if (!pendingLink) {
       return
     }
 
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setPendingLink(null)
-      }
-    }
+    setOpen(false)
 
-    window.addEventListener('keydown', handleKeyDown)
-
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [pendingLink])
-
-  if (!pendingLink) {
-    return null
-  }
-
-  const confirmNavigation = () => {
-    const { href, target } = pendingLink
-    setPendingLink(null)
-
-    if (target === '_blank') {
-      window.open(href, '_blank', 'noopener,noreferrer')
+    if (pendingLink.target === '_blank') {
+      window.open(pendingLink.href, '_blank', 'noopener,noreferrer')
       return
     }
 
-    window.location.assign(href)
+    window.location.assign(pendingLink.href)
   }
 
   return (
-    <div
-      aria-labelledby="external-link-dialog-title"
-      aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-background/70 p-4 backdrop-blur-sm animate-in fade-in duration-200"
-      role="dialog"
-    >
-      <button
-        aria-label={t('externalLink.cancel')}
-        className="absolute inset-0 cursor-default"
-        onClick={() => setPendingLink(null)}
-        type="button"
-      />
-      <section className="relative w-full max-w-sm rounded-lg border bg-card p-5 text-card-foreground shadow-lg animate-in fade-in zoom-in-95 slide-in-from-bottom-2 duration-200">
-        <div className="flex items-start gap-3">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-md border bg-muted text-muted-foreground">
-            <ExternalLinkIcon className="size-4" />
-          </div>
-          <div className="min-w-0">
-            <h2
-              className="text-base font-semibold tracking-normal"
-              id="external-link-dialog-title"
-            >
-              {t('externalLink.title')}
-            </h2>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              {t('externalLink.description', { site: pendingLink.site })}
-            </p>
-            <p className="mt-3 truncate rounded-md border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-              {pendingLink.href}
-            </p>
-          </div>
-        </div>
-        <div className="mt-5 flex justify-end gap-2">
-          <Button
-            onClick={() => setPendingLink(null)}
-            size="sm"
-            type="button"
-            variant="outline"
-          >
-            {t('externalLink.cancel')}
-          </Button>
-          <Button onClick={confirmNavigation} size="sm" type="button">
-            <ExternalLinkIcon className="size-4" />
-            {t('externalLink.continue')}
-          </Button>
-        </div>
-      </section>
-    </div>
+    <Dialog onOpenChange={setOpen} open={open}>
+      {pendingLink ? (
+        <DialogContent className="max-w-sm" showCloseButton={false}>
+          <DialogHeader className="flex-row items-start gap-3 pr-0">
+            <IconTile icon={ExternalLinkIcon} />
+            <div className="min-w-0 space-y-1.5">
+              <DialogTitle className="text-base">{t('externalLink.title')}</DialogTitle>
+              <DialogDescription>
+                {t('externalLink.description', { site: pendingLink.site })}
+              </DialogDescription>
+            </div>
+          </DialogHeader>
+          <p className="truncate rounded-md border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+            {pendingLink.href}
+          </p>
+          <DialogFooter>
+            <Button onClick={() => setOpen(false)} size="sm" type="button" variant="outline">
+              {t('externalLink.cancel')}
+            </Button>
+            <Button onClick={confirmNavigation} size="sm" type="button">
+              <ExternalLinkIcon className="size-4" />
+              {t('externalLink.continue')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      ) : null}
+    </Dialog>
   )
 }

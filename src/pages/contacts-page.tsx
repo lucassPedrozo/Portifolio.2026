@@ -1,16 +1,22 @@
 import {
   AtSignIcon,
+  ClipboardListIcon,
+  ClockIcon,
   FileJsonIcon,
-  FolderGit2Icon,
-  LinkIcon,
   MailIcon,
   MapPinIcon,
-  MessageCircleIcon,
+  PhoneIcon,
+  SendIcon,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { FaLinkedin } from 'react-icons/fa6'
+import { SiGithub } from 'react-icons/si'
 
+import { CardTitle, IconTile } from '@/components/icon-tile'
 import { PageContainer } from '@/components/page-container'
+import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
+import type { IconComponent } from '@/lib/tech-icons'
 import { stagger } from '@/lib/utils'
 
 const baseContacts = {
@@ -38,7 +44,7 @@ type ContactMethod = {
   labelKey?: string
   value: string
   href: string
-  icon: typeof MailIcon
+  icon: IconComponent
 }
 
 const contactMethods: ContactMethod[] = [
@@ -53,21 +59,40 @@ const contactMethods: ContactMethod[] = [
     labelKey: 'contacts.phone',
     value: baseContacts.phone,
     href: 'tel:+5547991556898',
-    icon: MessageCircleIcon,
+    icon: PhoneIcon,
   },
   {
     label: 'LinkedIn',
     value: baseContacts.links[0].value,
     href: baseContacts.links[0].href,
-    icon: LinkIcon,
+    icon: FaLinkedin,
   },
   {
     label: 'GitHub',
     value: baseContacts.links[1].value,
     href: baseContacts.links[1].href,
-    icon: FolderGit2Icon,
+    icon: SiGithub,
   },
 ]
+
+// Highlights object keys like an editor would; the rest of the line stays as is.
+function JsonLine({ line }: { line: string }) {
+  const match = /^(\s*)("[^"]*")(:.*)$/.exec(line)
+
+  if (!match) {
+    return <span>{line}</span>
+  }
+
+  const [, indent, key, rest] = match
+
+  return (
+    <span>
+      {indent}
+      <span className="text-brand-ink">{key}</span>
+      {rest}
+    </span>
+  )
+}
 
 export function ContactsPage() {
   const { t } = useTranslation()
@@ -92,59 +117,36 @@ export function ContactsPage() {
 
   return (
     <div className="flex flex-1 flex-col bg-background">
-      <section className="border-b px-6 py-8 md:px-10 lg:px-12">
-        <PageContainer className="flex flex-col gap-6">
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div
-              className="animate-rise-in inline-flex w-fit items-center gap-2 rounded-md border bg-muted/40 px-3 py-1 text-sm text-muted-foreground"
-              style={stagger(0)}
-            >
-              <FileJsonIcon className="size-4" />
-              about/contacts.json
+      <PageHeader
+        aside={
+          <div className="grid gap-3 text-sm">
+            <div className="flex items-center justify-between gap-4 rounded-lg border bg-card p-4">
+              <span className="flex items-center gap-2.5 text-muted-foreground">
+                <IconTile icon={SendIcon} size="sm" />
+                {t('contacts.preference')}
+              </span>
+              <span className="font-medium">{t('contacts.preferredValue')}</span>
             </div>
-            <p className="text-sm text-muted-foreground">
-              application/json; charset=utf-8
-            </p>
-          </div>
-
-          <div className="grid gap-6 lg:grid-cols-[1fr_320px] lg:items-end">
-            <div className="space-y-3">
-              <h1
-                className="animate-rise-in max-w-3xl text-4xl font-semibold tracking-normal text-foreground md:text-5xl"
-                style={stagger(1)}
-              >
-                {t('contacts.title')}
-              </h1>
-              <p
-                className="animate-rise-in max-w-3xl text-lg leading-8 text-muted-foreground"
-                style={stagger(2)}
-              >
-                {t('contacts.intro')}
-              </p>
-            </div>
-
-            <div className="animate-rise-in grid gap-3 text-sm" style={stagger(3)}>
-              <div className="flex items-center justify-between gap-4 rounded-md border bg-card p-4">
-                <span className="text-muted-foreground">
-                  {t('contacts.preference')}
-                </span>
-                <span className="font-medium">{contacts.preferredContact}</span>
-              </div>
-              <div className="flex items-center justify-between gap-4 rounded-md border bg-card p-4">
-                <span className="text-muted-foreground">
-                  {t('contacts.response')}
-                </span>
-                <span className="font-medium">{contacts.responseTime}</span>
-              </div>
+            <div className="flex items-center justify-between gap-4 rounded-lg border bg-card p-4">
+              <span className="flex items-center gap-2.5 text-muted-foreground">
+                <IconTile icon={ClockIcon} size="sm" />
+                {t('contacts.response')}
+              </span>
+              <span className="font-medium">{contacts.responseTime}</span>
             </div>
           </div>
-        </PageContainer>
-      </section>
+        }
+        icon={FileJsonIcon}
+        intro={t('contacts.intro')}
+        meta="application/json; charset=utf-8"
+        path="about/contacts.json"
+        title={t('contacts.title')}
+      />
 
       <section className="px-6 py-8 md:px-10 lg:px-12">
-        <PageContainer className="grid gap-6 lg:grid-cols-[1fr_360px]">
+        <PageContainer className="grid gap-6 @5xl/main:grid-cols-[minmax(0,1fr)_360px]">
           <section
-            className="animate-rise-in overflow-hidden rounded-md border bg-card text-card-foreground"
+            className="animate-rise-in self-start overflow-hidden rounded-lg border bg-card text-card-foreground"
             style={stagger(4)}
           >
             <div className="flex items-center justify-between gap-4 border-b bg-muted/30 px-4 py-3">
@@ -153,10 +155,7 @@ export function ContactsPage() {
                 contacts.json
               </div>
               <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <span className="relative flex size-2">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-60" />
-                  <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
-                </span>
+                <span className="size-2 rounded-full bg-emerald-500" />
                 {t('contacts.valid')}
               </div>
             </div>
@@ -172,72 +171,49 @@ export function ContactsPage() {
                     <span className="select-none pr-4 text-muted-foreground/60">
                       {String(index + 1).padStart(2, '0')}
                     </span>
-                    <span>{line}</span>
+                    <JsonLine line={line} />
                   </span>
                 ))}
               </code>
             </pre>
           </section>
 
-          <aside className="space-y-4">
+          <aside className="grid content-start gap-4">
             <section
-              className="animate-rise-in rounded-md border bg-card p-5"
+              className="animate-rise-in rounded-lg border bg-card p-5"
               style={stagger(5)}
             >
-              <div className="flex items-center gap-2 text-sm font-medium">
-                <AtSignIcon className="size-4 text-muted-foreground" />
-                {t('contacts.channels')}
-              </div>
+              <CardTitle icon={AtSignIcon}>{t('contacts.channels')}</CardTitle>
               <div className="mt-4 grid gap-3">
-                {contactMethods.map((method) => {
-                  const Icon = method.icon
-
-                  return (
-                    <a
-                      key={method.label}
-                      className="group card-hover flex items-center gap-3 rounded-md border p-3 text-sm hover:bg-muted/50"
-                      href={method.href}
-                      rel="noreferrer"
-                      target={method.href.startsWith('http') ? '_blank' : undefined}
-                    >
-                      <Icon className="size-4 text-muted-foreground transition-[color,transform] duration-200 group-hover:scale-110 group-hover:text-foreground" />
-                      <span className="min-w-0">
-                        <span className="block font-medium">
-                          {method.labelKey ? t(method.labelKey) : method.label}
-                        </span>
-                        <span className="block truncate text-muted-foreground">
-                          {method.value}
-                        </span>
+                {contactMethods.map((method) => (
+                  <a
+                    key={method.label}
+                    className="card-hover flex items-center gap-3 rounded-md border p-3 text-sm hover:bg-muted/40"
+                    href={method.href}
+                    rel={method.href.startsWith('http') ? 'noreferrer' : undefined}
+                    target={method.href.startsWith('http') ? '_blank' : undefined}
+                  >
+                    <IconTile icon={method.icon} />
+                    <span className="min-w-0">
+                      <span className="block font-medium">
+                        {method.labelKey ? t(method.labelKey) : method.label}
                       </span>
-                    </a>
-                  )
-                })}
+                      <span className="block truncate text-muted-foreground">
+                        {method.value}
+                      </span>
+                    </span>
+                  </a>
+                ))}
               </div>
             </section>
 
             <section
-              className="animate-rise-in rounded-md border bg-card p-5"
+              className="animate-rise-in rounded-lg border bg-card p-5"
               style={stagger(6)}
             >
-              <div className="flex items-center gap-2 text-sm font-medium">
-                <MessageCircleIcon className="size-4 text-muted-foreground" />
-                {t('contacts.briefing')}
-              </div>
+              <CardTitle icon={ClipboardListIcon}>{t('contacts.briefing')}</CardTitle>
               <p className="mt-3 text-sm leading-6 text-muted-foreground">
                 {t('contacts.briefingText')}
-              </p>
-            </section>
-
-            <section
-              className="animate-rise-in rounded-md border bg-card p-5"
-              style={stagger(7)}
-            >
-              <div className="flex items-center gap-2 text-sm font-medium">
-                <MapPinIcon className="size-4 text-muted-foreground" />
-                {t('contacts.location')}
-              </div>
-              <p className="mt-3 text-sm text-muted-foreground">
-                {contacts.location}
               </p>
               <Button asChild className="mt-4 w-full" size="sm" variant="secondary">
                 <a href={`mailto:${contacts.email}`}>
@@ -245,6 +221,16 @@ export function ContactsPage() {
                   {t('contacts.sendEmail')}
                 </a>
               </Button>
+            </section>
+
+            <section
+              className="animate-rise-in rounded-lg border bg-card p-5"
+              style={stagger(7)}
+            >
+              <CardTitle icon={MapPinIcon}>{t('contacts.location')}</CardTitle>
+              <p className="mt-3 text-sm text-muted-foreground">
+                {contacts.location}
+              </p>
             </section>
           </aside>
         </PageContainer>

@@ -52,7 +52,7 @@ function App() {
       <SidebarProvider>
         <AppSidebar activeFile={activeFile} onSelectFile={navigate} />
         <SidebarInset>
-          <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
+          <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80">
             <SidebarTrigger className="-ml-1" />
             <Separator orientation="vertical" className="mr-2 h-4" />
             <Breadcrumb>
@@ -84,7 +84,10 @@ function App() {
               <ThemeToggle />
             </div>
           </header>
-          <div key={activeFile} className="animate-page-in flex flex-1 flex-col">
+          <div
+            key={activeFile}
+            className="animate-page-in @container/main flex flex-1 flex-col"
+          >
             {activePage}
           </div>
         </SidebarInset>

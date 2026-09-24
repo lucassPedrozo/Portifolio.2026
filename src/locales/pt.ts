@@ -1,6 +1,11 @@
 import type { en } from './en'
 
 export const pt: typeof en = {
+  common: {
+    close: 'Fechar',
+    previous: 'Anterior',
+    next: 'Próxima',
+  },
   language: {
     label: 'Idioma',
     english: 'Inglês',
@@ -189,7 +194,7 @@ export const pt: typeof en = {
           'Padronizar a área de créditos da agência nos sites WordPress dos clientes de forma simples e controlada.',
         result:
           'Plugin PHP publicado no GitHub, criado a partir do meu dia a dia na manutenção de sites WordPress.',
-        stack: ['PHP', 'WordPress'],
+        stack: ['WordPress', 'PHP'],
         highlights: ['Plugin WordPress', 'PHP', 'Customização'],
         repository: 'https://github.com/lucassPedrozo/joinvix-footer',
       },
@@ -501,6 +506,7 @@ export const pt: typeof en = {
     intro:
       'Canais profissionais atualizados: telefone, e-mail, LinkedIn, GitHub e portfólio público.',
     preference: 'Preferência',
+    preferredValue: 'E-mail',
     response: 'Resposta',
     valid: 'válido',
     channels: 'Canais',

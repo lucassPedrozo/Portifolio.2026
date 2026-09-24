@@ -1,4 +1,9 @@
 export const en = {
+  common: {
+    close: 'Close',
+    previous: 'Previous',
+    next: 'Next',
+  },
   language: {
     label: 'Language',
     english: 'English',
@@ -187,7 +192,7 @@ export const en = {
           'Standardize the agency credit area across client WordPress sites in a simple, controlled way.',
         result:
           'PHP plugin published on GitHub, built from my day-to-day work maintaining WordPress sites.',
-        stack: ['PHP', 'WordPress'],
+        stack: ['WordPress', 'PHP'],
         highlights: ['WordPress plugin', 'PHP', 'Customization'],
         repository: 'https://github.com/lucassPedrozo/joinvix-footer',
       },
@@ -499,6 +504,7 @@ export const en = {
     intro:
       'Updated professional channels from my resume: phone, email, LinkedIn, GitHub, and public portfolio.',
     preference: 'Preference',
+    preferredValue: 'Email',
     response: 'Response',
     valid: 'valid',
     channels: 'Channels',

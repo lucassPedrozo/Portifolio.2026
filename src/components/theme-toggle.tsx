@@ -42,21 +42,11 @@ export function ThemeToggle() {
       <span className="sr-only">
         {label}
       </span>
-      <SunIcon
-        className={cn(
-          'absolute left-2 size-3.5 transition-transform duration-500',
-          isDark ? 'rotate-90' : 'rotate-0',
-        )}
-      />
-      <MoonIcon
-        className={cn(
-          'absolute right-2 size-3.5 transition-transform duration-500',
-          isDark ? 'rotate-0' : '-rotate-45',
-        )}
-      />
+      <SunIcon className="absolute left-2 size-3.5" />
+      <MoonIcon className="absolute right-2 size-3.5" />
       <span
         className={cn(
-          'relative z-10 size-6 rounded-full bg-background shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]',
+          'relative z-10 size-6 rounded-full bg-background shadow-sm transition-transform duration-200 ease-out',
           isDark ? 'translate-x-8' : 'translate-x-0',
         )}
       />

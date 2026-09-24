@@ -1,20 +1,35 @@
 import { useMemo, useState } from 'react'
 import {
+  AppWindowIcon,
   ArrowUpRightIcon,
+  BookOpenIcon,
   CalendarIcon,
+  CircleCheckIcon,
+  CircleDotIcon,
   Code2Icon,
+  DatabaseIcon,
+  FileCode2Icon,
+  FlaskConicalIcon,
   FolderGit2Icon,
+  FolderKanbanIcon,
+  HammerIcon,
   ImagesIcon,
   Layers3Icon,
+  LayoutTemplateIcon,
   LockIcon,
   RocketIcon,
-  SearchIcon,
   SparklesIcon,
+  TagIcon,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { SiGithub, SiWordpress } from 'react-icons/si'
 
 import { EmptyState } from '@/components/empty-state'
+import { FilterBar, FilterGroup } from '@/components/filter-bar'
+import { IconTile } from '@/components/icon-tile'
 import { PageContainer } from '@/components/page-container'
+import { PageHeader } from '@/components/page-header'
+import { Tag } from '@/components/tag'
 import { Button } from '@/components/ui/button'
 import {
   Carousel,
@@ -31,8 +46,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { stagger } from '@/lib/utils'
+import { getTechIcon, type IconComponent } from '@/lib/tech-icons'
+import { cn, stagger } from '@/lib/utils'
 
 type ProjectStatus = 'published' | 'evolving' | 'study' | 'private'
 type ProjectCategory = 'portfolio' | 'erp' | 'wordpress' | 'webApp' | 'study'
@@ -59,6 +74,36 @@ type Project = {
 
 const statusIds: ProjectStatus[] = ['published', 'evolving', 'study', 'private']
 
+const categoryIcons: Record<ProjectCategory, IconComponent> = {
+  portfolio: LayoutTemplateIcon,
+  erp: DatabaseIcon,
+  wordpress: SiWordpress,
+  webApp: AppWindowIcon,
+  study: FlaskConicalIcon,
+}
+
+const statusStyles: Record<ProjectStatus, { icon: IconComponent; className: string }> = {
+  published: {
+    icon: CircleCheckIcon,
+    className:
+      'border-emerald-600/25 bg-emerald-600/10 text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-300',
+  },
+  evolving: {
+    icon: HammerIcon,
+    className:
+      'border-amber-600/25 bg-amber-600/10 text-amber-700 dark:border-amber-400/25 dark:bg-amber-400/10 dark:text-amber-300',
+  },
+  study: {
+    icon: BookOpenIcon,
+    className:
+      'border-sky-600/25 bg-sky-600/10 text-sky-700 dark:border-sky-400/25 dark:bg-sky-400/10 dark:text-sky-300',
+  },
+  private: {
+    icon: LockIcon,
+    className: 'bg-muted/40 text-muted-foreground',
+  },
+}
+
 function ProjectImagesDialog({
   project,
   images,
@@ -71,12 +116,12 @@ function ProjectImagesDialog({
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button size="sm" type="button" variant="secondary">
+        <Button size="sm" type="button" variant="outline">
           <ImagesIcon className="size-4" />
           {t('projects.images.open')}
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent closeLabel={t('common.close')}>
         <DialogHeader>
           <DialogTitle>{project.name}</DialogTitle>
           <DialogDescription>
@@ -108,8 +153,8 @@ function ProjectImagesDialog({
               </CarouselItem>
             ))}
           </CarouselContent>
-          <CarouselPrevious />
-          <CarouselNext />
+          <CarouselPrevious label={t('common.previous')} />
+          <CarouselNext label={t('common.next')} />
         </Carousel>
       </DialogContent>
     </Dialog>
@@ -125,6 +170,19 @@ export function ProjectsPage() {
   const categoryIds = Array.from(
     new Set(projects.map((project) => project.category)),
   )
+  const stats = [
+    { icon: FolderKanbanIcon, value: projects.length, label: t('projects.stats.items') },
+    {
+      icon: SiGithub,
+      value: projects.filter((project) => project.repository).length,
+      label: t('projects.stats.public'),
+    },
+    {
+      icon: LockIcon,
+      value: projects.filter((project) => project.status === 'private').length,
+      label: t('projects.stats.private'),
+    },
+  ]
 
   const filteredProjects = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase()
@@ -158,248 +216,184 @@ export function ProjectsPage() {
 
   return (
     <div className="flex flex-1 flex-col bg-background">
-      <section className="border-b px-6 py-8 md:px-10 lg:px-12">
-        <PageContainer className="flex flex-col gap-6">
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div
-              className="animate-rise-in inline-flex w-fit items-center gap-2 rounded-md border bg-muted/40 px-3 py-1 text-sm text-muted-foreground"
-              style={stagger(0)}
-            >
-              <FolderGit2Icon className="size-4" />
-              about/projects.tsx
-            </div>
-            <p className="text-sm text-muted-foreground">
-              {t('projects.count', {
-                shown: filteredProjects.length,
-                total: projects.length,
-              })}
-            </p>
-          </div>
-
-          <div className="grid gap-6 lg:grid-cols-[1fr_320px] lg:items-end">
-            <div className="space-y-3">
-              <h1
-                className="animate-rise-in max-w-3xl text-4xl font-semibold tracking-normal text-foreground md:text-5xl"
-                style={stagger(1)}
-              >
-                {t('projects.title')}
-              </h1>
-              <p
-                className="animate-rise-in max-w-3xl text-lg leading-8 text-muted-foreground"
-                style={stagger(2)}
-              >
-                {t('projects.intro')}
-              </p>
-            </div>
-
-            <div
-              className="animate-rise-in grid grid-cols-3 gap-3 rounded-md border bg-card p-4"
-              style={stagger(3)}
-            >
-              <div>
-                <p className="text-2xl font-semibold">{projects.length}</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {t('projects.stats.items')}
-                </p>
+      <PageHeader
+        aside={
+          <div className="grid grid-cols-3 gap-3 rounded-lg border bg-card p-4">
+            {stats.map((stat) => (
+              <div key={stat.label} className="flex flex-col gap-2">
+                <IconTile icon={stat.icon} size="sm" />
+                <div>
+                  <p className="text-2xl font-semibold">{stat.value}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{stat.label}</p>
+                </div>
               </div>
-              <div>
-                <p className="text-2xl font-semibold">
-                  {projects.filter((project) => project.repository).length}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {t('projects.stats.public')}
-                </p>
-              </div>
-              <div>
-                <p className="text-2xl font-semibold">
-                  {projects.filter((project) => project.status === 'private').length}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {t('projects.stats.private')}
-                </p>
-              </div>
-            </div>
+            ))}
           </div>
-        </PageContainer>
-      </section>
+        }
+        icon={FileCode2Icon}
+        intro={t('projects.intro')}
+        meta={t('projects.count', {
+          shown: filteredProjects.length,
+          total: projects.length,
+        })}
+        path="about/projects.tsx"
+        title={t('projects.title')}
+      />
 
-      <section className="sticky top-0 z-10 border-b bg-background/95 px-6 py-5 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:px-10 md:py-6 lg:px-12">
-        <PageContainer className="flex flex-col gap-4">
-          <label className="relative block">
-            <SearchIcon className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              aria-label={t('projects.search')}
-              className="h-9 rounded-md border-border bg-muted/30 pl-9"
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={t('projects.search')}
-              value={query}
-            />
-          </label>
-
-          <div className="grid gap-3">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 text-xs font-medium uppercase text-muted-foreground">
-                {t('projects.category')}
-              </span>
-              {(['all', ...categoryIds] as Array<ProjectCategory | 'all'>).map(
-                (category) => (
-                  <Button
-                    key={category}
-                    className="h-7 rounded-md px-2 text-xs"
-                    onClick={() => setActiveCategory(category)}
-                    size="xs"
-                    type="button"
-                    variant={activeCategory === category ? 'secondary' : 'ghost'}
-                  >
-                    {category === 'all'
-                      ? t('projects.all')
-                      : t(`projects.categories.${category}`)}
-                  </Button>
-                ),
-              )}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 text-xs font-medium uppercase text-muted-foreground">
-                {t('projects.status')}
-              </span>
-              {(['all', ...statusIds] as Array<ProjectStatus | 'all'>).map(
-                (status) => (
-                  <Button
-                    key={status}
-                    className="h-7 rounded-md px-2 text-xs"
-                    onClick={() => setActiveStatus(status)}
-                    size="xs"
-                    type="button"
-                    variant={activeStatus === status ? 'secondary' : 'ghost'}
-                  >
-                    {status === 'all'
-                      ? t('projects.all')
-                      : t(`projects.statuses.${status}`)}
-                  </Button>
-                ),
-              )}
-            </div>
-          </div>
-        </PageContainer>
-      </section>
+      <FilterBar
+        onQueryChange={setQuery}
+        query={query}
+        searchLabel={t('projects.search')}
+      >
+        <FilterGroup
+          icon={TagIcon}
+          label={t('projects.category')}
+          onChange={setActiveCategory}
+          options={[
+            { id: 'all' as const, label: t('projects.all') },
+            ...categoryIds.map((id) => ({ id, label: t(`projects.categories.${id}`) })),
+          ]}
+          value={activeCategory}
+        />
+        <FilterGroup
+          icon={CircleDotIcon}
+          label={t('projects.status')}
+          onChange={setActiveStatus}
+          options={[
+            { id: 'all' as const, label: t('projects.all') },
+            ...statusIds.map((id) => ({ id, label: t(`projects.statuses.${id}`) })),
+          ]}
+          value={activeStatus}
+        />
+      </FilterBar>
 
       <section className="px-6 py-8 md:px-10 lg:px-12">
         {/* Remount on filter change so the visible cards replay their entrance. */}
         <PageContainer
           key={`${activeCategory}-${activeStatus}`}
-          className="grid gap-4 lg:grid-cols-2"
+          className="grid gap-4 @5xl/main:grid-cols-2"
         >
-          {filteredProjects.map((project, index) => (
-            <article
-              key={project.name}
-              className="animate-rise-in card-hover flex min-h-[500px] flex-col rounded-md border bg-card p-5 text-card-foreground"
-              style={stagger(index + 2)}
-            >
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Layers3Icon className="size-4" />
-                      {t(`projects.categories.${project.category}`)}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <CalendarIcon className="size-4" />
-                      {project.year}
-                    </span>
-                  </div>
-                  <h2 className="mt-3 text-2xl font-semibold tracking-normal">
-                    {project.name}
-                  </h2>
-                </div>
-                <span className="inline-flex w-fit items-center gap-1.5 rounded-md border bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground">
-                  {project.status === 'private' ? <LockIcon className="size-3" /> : null}
-                  {t(`projects.statuses.${project.status}`)}
-                </span>
-              </div>
+          {filteredProjects.map((project, index) => {
+            const status = statusStyles[project.status]
+            const StatusIcon = status.icon
 
-              <p className="mt-5 text-sm leading-6 text-muted-foreground">
-                {project.summary}
-              </p>
-
-              <div className="mt-6 grid gap-4 md:grid-cols-2">
-                <section className="rounded-md border bg-background/40 p-4">
-                  <div className="flex items-center gap-2 text-sm font-medium">
-                    <Code2Icon className="size-4 text-muted-foreground" />
-                    {t('projects.context')}
-                  </div>
-                  <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                    {project.problem}
-                  </p>
-                </section>
-                <section className="rounded-md border bg-background/40 p-4">
-                  <div className="flex items-center gap-2 text-sm font-medium">
-                    <RocketIcon className="size-4 text-muted-foreground" />
-                    {t('projects.result')}
-                  </div>
-                  <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                    {project.result}
-                  </p>
-                </section>
-              </div>
-
-              <div className="mt-6">
-                <div className="flex items-center gap-2 text-sm font-medium">
-                  <SparklesIcon className="size-4 text-muted-foreground" />
-                  {t('projects.highlights')}
-                </div>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {project.highlights.map((highlight) => (
-                    <span
-                      key={highlight}
-                      className="rounded-md border px-2.5 py-1 text-xs text-muted-foreground"
-                    >
-                      {highlight}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="mt-6 flex flex-wrap gap-2">
-                {project.stack.map((item) => (
+            return (
+              <article
+                key={project.name}
+                className="@container animate-rise-in card-hover flex flex-col rounded-lg border bg-card p-5 text-card-foreground"
+                style={stagger(index + 2)}
+              >
+                <div className="flex items-center justify-between gap-4">
+                  <IconTile
+                    icon={
+                      getTechIcon(project.stack[0]) ??
+                      categoryIcons[project.category] ??
+                      FolderGit2Icon
+                    }
+                    size="lg"
+                  />
                   <span
-                    key={item}
-                    className="rounded-md bg-muted px-2.5 py-1 text-xs text-muted-foreground"
+                    className={cn(
+                      'inline-flex w-fit shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium',
+                      status.className,
+                    )}
                   >
-                    {item}
+                    <StatusIcon className="size-3.5" />
+                    {t(`projects.statuses.${project.status}`)}
                   </span>
-                ))}
-              </div>
+                </div>
+                <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                  <span>{t(`projects.categories.${project.category}`)}</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <CalendarIcon className="size-3.5" />
+                    {project.year}
+                  </span>
+                </div>
+                <h2 className="mt-1 text-2xl font-semibold tracking-normal">
+                  {project.name}
+                </h2>
 
-              <div className="mt-auto flex flex-wrap items-center gap-2 border-t pt-5">
-                {project.images?.length ? (
-                  <ProjectImagesDialog images={project.images} project={project} />
-                ) : null}
-                {!project.repository && !project.preview ? (
-                  <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-                    <LockIcon className="size-4" />
-                    {t('projects.confidential')}
-                  </p>
-                ) : null}
-                {project.repository ? (
-                  <Button asChild size="sm" variant="outline">
-                    <a href={project.repository} rel="noreferrer" target="_blank">
-                      <FolderGit2Icon className="size-4" />
-                      {t('projects.repository')}
-                    </a>
-                  </Button>
-                ) : null}
-                {project.preview ? (
-                  <Button asChild size="sm" variant="secondary">
-                    <a href={project.preview} rel="noreferrer" target="_blank">
-                      <ArrowUpRightIcon className="size-4" />
-                      {t('projects.preview')}
-                    </a>
-                  </Button>
-                ) : null}
-              </div>
-            </article>
-          ))}
+                <p className="mt-4 text-sm leading-6 text-muted-foreground">
+                  {project.summary}
+                </p>
+
+                <div className="mt-6 grid gap-4 @lg:grid-cols-2">
+                  <section className="rounded-md border bg-background/40 p-4">
+                    <div className="flex items-center gap-2 text-sm font-medium">
+                      <Code2Icon className="size-4 text-muted-foreground" />
+                      {t('projects.context')}
+                    </div>
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                      {project.problem}
+                    </p>
+                  </section>
+                  <section className="rounded-md border bg-background/40 p-4">
+                    <div className="flex items-center gap-2 text-sm font-medium">
+                      <RocketIcon className="size-4 text-muted-foreground" />
+                      {t('projects.result')}
+                    </div>
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                      {project.result}
+                    </p>
+                  </section>
+                </div>
+
+                <div className="mt-6">
+                  <div className="flex items-center gap-2 text-sm font-medium">
+                    <SparklesIcon className="size-4 text-muted-foreground" />
+                    {t('projects.highlights')}
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {project.highlights.map((highlight) => (
+                      <Tag key={highlight}>{highlight}</Tag>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mt-6 mb-6">
+                  <div className="flex items-center gap-2 text-sm font-medium">
+                    <Layers3Icon className="size-4 text-muted-foreground" />
+                    Stack
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {project.stack.map((item) => (
+                      <Tag key={item} icon={getTechIcon(item)} variant="muted">
+                        {item}
+                      </Tag>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mt-auto flex flex-wrap items-center gap-2 border-t pt-5">
+                  {!project.repository && !project.preview ? (
+                    <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+                      <LockIcon className="size-4" />
+                      {t('projects.confidential')}
+                    </p>
+                  ) : null}
+                  {project.preview ? (
+                    <Button asChild size="sm" variant="secondary">
+                      <a href={project.preview} rel="noreferrer" target="_blank">
+                        <ArrowUpRightIcon className="size-4" />
+                        {t('projects.preview')}
+                      </a>
+                    </Button>
+                  ) : null}
+                  {project.repository ? (
+                    <Button asChild size="sm" variant="outline">
+                      <a href={project.repository} rel="noreferrer" target="_blank">
+                        <SiGithub className="size-4" />
+                        {t('projects.repository')}
+                      </a>
+                    </Button>
+                  ) : null}
+                  {project.images?.length ? (
+                    <ProjectImagesDialog images={project.images} project={project} />
+                  ) : null}
+                </div>
+              </article>
+            )
+          })}
           {filteredProjects.length === 0 ? (
             <EmptyState
               actionLabel={t('projects.clearFilters')}
