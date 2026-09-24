@@ -15,146 +15,66 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  useSidebar,
 } from "@/components/ui/sidebar"
 import { NavUser } from "@/components/nav-user"
-import { ChevronDownIcon, FileIcon, FolderGit2Icon } from "lucide-react"
+import {
+  ArrowUpRightIcon,
+  ChevronDownIcon,
+  FileIcon,
+  FolderGit2Icon,
+} from "lucide-react"
+import { getPathByFile, type RouteFile } from "@/lib/routes"
 import { cn } from "@/lib/utils"
 
 type Repository = {
   name: string
   url: string
-  language: string | null
-  isFork: boolean
+  language: string
 }
 
-const data = {
-  changes: [
-    {
-      file: "README.md",
-      state: "M",
-    },
-    {
-      file: "projects.tsx",
-      state: "U",
-    },
-    {
-      file: "stacks.tsx",
-      state: "M",
-    },
-    {
-      file: "contacts.json",
-      state: "U",
-    },
-  ],
-}
+const files: Array<{ file: RouteFile; state: string }> = [
+  { file: "README.md", state: "M" },
+  { file: "projects.tsx", state: "U" },
+  { file: "stacks.tsx", state: "M" },
+  { file: "contacts.json", state: "U" },
+]
 
+// Curated list: only repositories worth opening. Forks and tutorial repos stay off.
 const repositories: Repository[] = [
+  {
+    name: "Portifolio.2026",
+    url: "https://github.com/lucassPedrozo/Portifolio.2026",
+    language: "TS",
+  },
   {
     name: "joinvix-footer",
     url: "https://github.com/lucassPedrozo/joinvix-footer",
     language: "PHP",
-    isFork: false,
-  },
-  {
-    name: "ciencia-da-computacao",
-    url: "https://github.com/lucassPedrozo/ciencia-da-computacao",
-    language: null,
-    isFork: true,
-  },
-  {
-    name: "Programming-Books",
-    url: "https://github.com/lucassPedrozo/Programming-Books",
-    language: null,
-    isFork: true,
-  },
-  {
-    name: "BibliotecaDev",
-    url: "https://github.com/lucassPedrozo/BibliotecaDev",
-    language: null,
-    isFork: true,
-  },
-  {
-    name: "aprenda-go",
-    url: "https://github.com/lucassPedrozo/aprenda-go",
-    language: null,
-    isFork: true,
-  },
-  {
-    name: "skills-introduction-to-github",
-    url: "https://github.com/lucassPedrozo/skills-introduction-to-github",
-    language: null,
-    isFork: false,
-  },
-  {
-    name: "introduction-to-github",
-    url: "https://github.com/lucassPedrozo/introduction-to-github",
-    language: null,
-    isFork: true,
-  },
-  {
-    name: "pedrozo.dev.br",
-    url: "https://github.com/lucassPedrozo/pedrozo.dev.br",
-    language: null,
-    isFork: false,
-  },
-  {
-    name: "landingPage",
-    url: "https://github.com/lucassPedrozo/landingPage",
-    language: "HTML",
-    isFork: false,
-  },
-  {
-    name: "exercices_C",
-    url: "https://github.com/lucassPedrozo/exercices_C",
-    language: null,
-    isFork: false,
   },
   {
     name: "Calculator",
     url: "https://github.com/lucassPedrozo/Calculator",
-    language: "HTML",
-    isFork: false,
-  },
-  {
-    name: "passwordApp",
-    url: "https://github.com/lucassPedrozo/passwordApp",
-    language: "JavaScript",
-    isFork: false,
-  },
-  {
-    name: "lucassPedrozo",
-    url: "https://github.com/lucassPedrozo/lucassPedrozo",
-    language: null,
-    isFork: false,
+    language: "JS",
   },
   {
     name: "Study-of-Physics",
     url: "https://github.com/lucassPedrozo/Study-of-Physics",
-    language: "JavaScript",
-    isFork: false,
+    language: "JS",
   },
   {
-    name: "ye",
-    url: "https://github.com/lucassPedrozo/ye",
-    language: "CSS",
-    isFork: false,
+    name: "passwordApp",
+    url: "https://github.com/lucassPedrozo/passwordApp",
+    language: "JS",
   },
 ]
 
+const githubProfileUrl = "https://github.com/lucassPedrozo"
+
 type AppSidebarProps = React.ComponentProps<typeof Sidebar> & {
-  activeFile: string
-  onSelectFile: (file: string) => void
+  activeFile: RouteFile
+  onSelectFile: (file: RouteFile) => void
 }
-
-const selectableFiles = new Set([
-  "README.md",
-  "contacts.json",
-  "projects.tsx",
-  "stacks.tsx",
-])
-
-const publicRepositories = repositories.filter((repository) => !repository.isFork)
-const forkedRepositories = repositories.filter((repository) => repository.isFork)
 
 function RepositoryItem({ repository }: { repository: Repository }) {
   return (
@@ -165,7 +85,7 @@ function RepositoryItem({ repository }: { repository: Repository }) {
           <span>{repository.name}</span>
         </a>
       </SidebarMenuButton>
-      <SidebarMenuBadge>{repository.language ?? "repo"}</SidebarMenuBadge>
+      <SidebarMenuBadge>{repository.language}</SidebarMenuBadge>
     </SidebarMenuItem>
   )
 }
@@ -176,6 +96,7 @@ export function AppSidebar({
   ...props
 }: AppSidebarProps) {
   const { t } = useTranslation()
+  const { isMobile, setOpenMobile } = useSidebar()
   const contentRef = React.useRef<HTMLDivElement>(null)
   const [canScrollDown, setCanScrollDown] = React.useState(false)
 
@@ -221,21 +142,37 @@ export function AppSidebar({
     <Sidebar {...props}>
       <SidebarContent ref={contentRef} onScroll={updateCanScrollDown}>
         <SidebarGroup>
-          <SidebarGroupLabel>{t('sidebar.about')}</SidebarGroupLabel>
+          <SidebarGroupLabel>{t("sidebar.about")}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {data.changes.map((item, index) => (
-                <SidebarMenuItem key={index}>
-                  <SidebarMenuButton
-                    isActive={item.file === activeFile}
-                    onClick={() => {
-                      if (selectableFiles.has(item.file)) {
+              {files.map((item) => (
+                <SidebarMenuItem key={item.file}>
+                  <SidebarMenuButton asChild isActive={item.file === activeFile}>
+                    <a
+                      href={getPathByFile(item.file)}
+                      onClick={(event) => {
+                        // Let modified clicks (new tab, etc.) behave like normal links.
+                        if (
+                          event.metaKey ||
+                          event.ctrlKey ||
+                          event.shiftKey ||
+                          event.altKey ||
+                          event.button !== 0
+                        ) {
+                          return
+                        }
+
+                        event.preventDefault()
                         onSelectFile(item.file)
-                      }
-                    }}
-                  >
-                    <FileIcon />
-                    {item.file}
+
+                        if (isMobile) {
+                          setOpenMobile(false)
+                        }
+                      }}
+                    >
+                      <FileIcon />
+                      {item.file}
+                    </a>
                   </SidebarMenuButton>
                   <SidebarMenuBadge>{item.state}</SidebarMenuBadge>
                 </SidebarMenuItem>
@@ -245,26 +182,27 @@ export function AppSidebar({
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel>{t('sidebar.repositories')}</SidebarGroupLabel>
+          <SidebarGroupLabel>{t("sidebar.repositories")}</SidebarGroupLabel>
           <SidebarGroupContent>
-            <p className="px-2 pb-2 text-xs leading-5 text-sidebar-foreground/60">
-              {t('sidebar.privateNote')}
+            <p className="px-2 pb-2 text-xs leading-5 text-sidebar-foreground/60 group-data-[collapsible=icon]:hidden">
+              {t("sidebar.privateNote")}
             </p>
             <SidebarMenu>
-              {publicRepositories.map((repository) => (
+              {repositories.map((repository) => (
                 <RepositoryItem key={repository.name} repository={repository} />
               ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        <SidebarGroup>
-          <SidebarGroupLabel>Forks</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {forkedRepositories.map((repository) => (
-                <RepositoryItem key={repository.name} repository={repository} />
-              ))}
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  className="text-sidebar-foreground/70"
+                  tooltip={t("sidebar.viewAll")}
+                >
+                  <a href={githubProfileUrl} rel="noreferrer" target="_blank">
+                    <ArrowUpRightIcon />
+                    <span>{t("sidebar.viewAll")}</span>
+                  </a>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

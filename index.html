@@ -1,10 +1,74 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Lucas Pedrozo Soares | Desenvolvedor de Software</title>
+    <meta
+      name="description"
+      content="Desenvolvedor de Software em Joinville, SC, com experiência em ERP (InterSystems IRIS, ObjectScript), WordPress, integrações por APIs e desenvolvimento web."
+    />
+    <meta name="author" content="Lucas Pedrozo Soares" />
+    <link rel="canonical" href="https://lucas.pedrozo.dev.br/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Lucas Pedrozo Soares" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:url" content="https://lucas.pedrozo.dev.br/" />
+    <meta property="og:title" content="Lucas Pedrozo Soares | Desenvolvedor de Software" />
+    <meta
+      property="og:description"
+      content="Desenvolvedor de Software em Joinville, SC, com experiência em ERP (InterSystems IRIS, ObjectScript), WordPress, integrações por APIs e desenvolvimento web."
+    />
+    <meta property="og:image" content="https://lucas.pedrozo.dev.br/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Lucas Pedrozo Soares, Desenvolvedor de Software" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Lucas Pedrozo Soares | Desenvolvedor de Software" />
+    <meta
+      name="twitter:description"
+      content="Desenvolvedor de Software em Joinville, SC, com experiência em ERP (InterSystems IRIS, ObjectScript), WordPress, integrações por APIs e desenvolvimento web."
+    />
+    <meta name="twitter:image" content="https://lucas.pedrozo.dev.br/og-image.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Lucas Pedrozo Soares",
+        "jobTitle": "Desenvolvedor de Software",
+        "url": "https://lucas.pedrozo.dev.br/",
+        "email": "mailto:lucas.pedr.soares@gmail.com",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Joinville",
+          "addressRegion": "SC",
+          "addressCountry": "BR"
+        },
+        "alumniOf": "Universidade Federal de Santa Catarina",
+        "sameAs": [
+          "https://www.linkedin.com/in/lucaspedrozo/",
+          "https://github.com/lucassPedrozo"
+        ]
+      }
+    </script>
+
+    <script>
+      // Apply the saved theme before first paint to avoid a light flash in dark mode.
+      try {
+        var theme = localStorage.getItem('portfolio-theme')
+        var isDark =
+          theme === 'dark' ||
+          (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.classList.toggle('dark', isDark)
+        document.documentElement.style.colorScheme = isDark ? 'dark' : 'light'
+      } catch (error) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

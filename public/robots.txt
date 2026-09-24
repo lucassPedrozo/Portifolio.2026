@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lucas.pedrozo.dev.br/sitemap.xml

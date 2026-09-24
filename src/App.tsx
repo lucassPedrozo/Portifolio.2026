@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { AppSidebar } from '@/components/app-sidebar'
 import {
   Breadcrumb,
@@ -18,13 +19,15 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { ExternalLinkDialog } from '@/components/external-link-dialog'
 import { LanguageToggle } from '@/components/language-toggle'
 import { ThemeToggle } from '@/components/theme-toggle'
+import { routes, useActiveFile } from '@/lib/routes'
 import { ContactsPage } from '@/pages/contacts-page'
 import { ProjectsPage } from '@/pages/projects-page'
 import { ReadmePage } from '@/pages/readme-page'
 import { StacksPage } from '@/pages/stacks-page'
 
 function App() {
-  const [activeFile, setActiveFile] = useState('README.md')
+  const { t, i18n } = useTranslation()
+  const [activeFile, navigate] = useActiveFile()
   const activePage =
     activeFile === 'contacts.json' ? (
       <ContactsPage />
@@ -36,10 +39,18 @@ function App() {
       <ReadmePage />
     )
 
+  useEffect(() => {
+    const route = routes.find((item) => item.file === activeFile)
+
+    if (route) {
+      document.title = t(route.titleKey)
+    }
+  }, [activeFile, i18n.resolvedLanguage, t])
+
   return (
     <TooltipProvider>
       <SidebarProvider>
-        <AppSidebar activeFile={activeFile} onSelectFile={setActiveFile} />
+        <AppSidebar activeFile={activeFile} onSelectFile={navigate} />
         <SidebarInset>
           <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
             <SidebarTrigger className="-ml-1" />
@@ -47,11 +58,24 @@ function App() {
             <Breadcrumb>
               <BreadcrumbList>
                 <BreadcrumbItem className="hidden md:block">
-                  <BreadcrumbLink href="#">Portifolio.2026</BreadcrumbLink>
+                  <BreadcrumbLink
+                    href="/"
+                    onClick={(event) => {
+                      event.preventDefault()
+                      navigate('README.md')
+                    }}
+                  >
+                    Portfolio.2026
+                  </BreadcrumbLink>
                 </BreadcrumbItem>
                 <BreadcrumbSeparator className="hidden md:block" />
                 <BreadcrumbItem>
-                  <BreadcrumbPage>{activeFile}</BreadcrumbPage>
+                  <BreadcrumbPage
+                    key={activeFile}
+                    className="animate-in fade-in slide-in-from-left-1 duration-300"
+                  >
+                    {activeFile}
+                  </BreadcrumbPage>
                 </BreadcrumbItem>
               </BreadcrumbList>
             </Breadcrumb>
@@ -60,7 +84,9 @@ function App() {
               <ThemeToggle />
             </div>
           </header>
-          {activePage}
+          <div key={activeFile} className="animate-page-in flex flex-1 flex-col">
+            {activePage}
+          </div>
         </SidebarInset>
         <ExternalLinkDialog />
       </SidebarProvider>
