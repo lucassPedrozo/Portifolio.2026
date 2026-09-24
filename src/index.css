@@ -170,4 +170,83 @@
   .animate-scroll-hint {
     animation: scroll-hint 2.4s ease-in-out infinite;
   }
+
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes line-in {
+    from {
+      opacity: 0;
+      transform: translateX(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  /* `backwards` keeps the element hidden during its delay without leaving a
+     transform behind after the animation ends (which would break sticky/fixed children). */
+  .animate-page-in {
+    animation: page-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .animate-rise-in {
+    animation: rise-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(min(var(--stagger, 0), 10) * 60ms);
+  }
+
+  .animate-line-in {
+    animation: line-in 0.35s ease-out backwards;
+    animation-delay: calc(var(--stagger, 0) * 30ms + 200ms);
+  }
+
+  .card-hover {
+    transition:
+      transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.25s ease,
+      border-color 0.25s ease,
+      background-color 0.25s ease;
+  }
+
+  .card-hover:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in oklch, var(--foreground) 22%, transparent);
+    box-shadow: 0 12px 28px -14px color-mix(in oklch, var(--foreground) 35%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .card-hover:hover {
+    transform: none;
+  }
 }

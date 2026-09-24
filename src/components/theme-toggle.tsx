@@ -11,17 +11,8 @@ function getInitialTheme() {
     return false
   }
 
-  const storedTheme = window.localStorage.getItem(storageKey)
-
-  if (storedTheme === 'dark') {
-    return true
-  }
-
-  if (storedTheme === 'light') {
-    return false
-  }
-
-  return window.matchMedia('(prefers-color-scheme: dark)').matches
+  // index.html already applied the saved (or system) theme before first paint.
+  return document.documentElement.classList.contains('dark')
 }
 
 export function ThemeToggle() {
@@ -32,7 +23,11 @@ export function ThemeToggle() {
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark)
     document.documentElement.style.colorScheme = isDark ? 'dark' : 'light'
-    window.localStorage.setItem(storageKey, isDark ? 'dark' : 'light')
+    try {
+      window.localStorage.setItem(storageKey, isDark ? 'dark' : 'light')
+    } catch {
+      // Ignore: the choice just won't persist across visits.
+    }
   }, [isDark])
 
   return (
@@ -47,11 +42,21 @@ export function ThemeToggle() {
       <span className="sr-only">
         {label}
       </span>
-      <SunIcon className="absolute left-2 size-3.5" />
-      <MoonIcon className="absolute right-2 size-3.5" />
+      <SunIcon
+        className={cn(
+          'absolute left-2 size-3.5 transition-transform duration-500',
+          isDark ? 'rotate-90' : 'rotate-0',
+        )}
+      />
+      <MoonIcon
+        className={cn(
+          'absolute right-2 size-3.5 transition-transform duration-500',
+          isDark ? 'rotate-0' : '-rotate-45',
+        )}
+      />
       <span
         className={cn(
-          'relative z-10 size-6 rounded-full bg-background shadow-sm transition-transform',
+          'relative z-10 size-6 rounded-full bg-background shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]',
           isDark ? 'translate-x-8' : 'translate-x-0',
         )}
       />

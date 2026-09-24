@@ -114,7 +114,7 @@ export function ExternalLinkDialog() {
     <div
       aria-labelledby="external-link-dialog-title"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-background/70 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-background/70 p-4 backdrop-blur-sm animate-in fade-in duration-200"
       role="dialog"
     >
       <button
@@ -123,7 +123,7 @@ export function ExternalLinkDialog() {
         onClick={() => setPendingLink(null)}
         type="button"
       />
-      <section className="relative w-full max-w-sm rounded-lg border bg-card p-5 text-card-foreground shadow-lg">
+      <section className="relative w-full max-w-sm rounded-lg border bg-card p-5 text-card-foreground shadow-lg animate-in fade-in zoom-in-95 slide-in-from-bottom-2 duration-200">
         <div className="flex items-start gap-3">
           <div className="flex size-9 shrink-0 items-center justify-center rounded-md border bg-muted text-muted-foreground">
             <ExternalLinkIcon className="size-4" />
