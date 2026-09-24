@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { EmptyState } from '@/components/empty-state'
 import { PageContainer } from '@/components/page-container'
 import { Button } from '@/components/ui/button'
 import {
@@ -31,15 +32,15 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { stagger } from '@/lib/utils'
 
 type ProjectStatus = 'published' | 'evolving' | 'study' | 'private'
-type ProjectCategory =
-  | 'portfolio'
-  | 'wordpress'
-  | 'website'
-  | 'webApp'
-  | 'study'
-  | 'private'
+type ProjectCategory = 'portfolio' | 'erp' | 'wordpress' | 'webApp' | 'study'
+
+type ProjectImage = {
+  src: string
+  caption: string
+}
 
 type Project = {
   name: string
@@ -53,12 +54,18 @@ type Project = {
   highlights: string[]
   repository?: string
   preview?: string
+  images?: ProjectImage[]
 }
 
 const statusIds: ProjectStatus[] = ['published', 'evolving', 'study', 'private']
-const placeholderImages = ['overview', 'detail', 'mobile']
 
-function ProjectImagesDialog({ project }: { project: Project }) {
+function ProjectImagesDialog({
+  project,
+  images,
+}: {
+  project: Project
+  images: ProjectImage[]
+}) {
   const { t } = useTranslation()
 
   return (
@@ -79,25 +86,22 @@ function ProjectImagesDialog({ project }: { project: Project }) {
 
         <Carousel className="mt-1" opts={{ loop: true }}>
           <CarouselContent>
-            {placeholderImages.map((imageId, index) => (
-              <CarouselItem key={`${project.name}-${imageId}`}>
+            {images.map((image, index) => (
+              <CarouselItem key={image.src}>
                 <figure className="overflow-hidden rounded-md border bg-muted">
-                  <div className="grid aspect-video place-items-center bg-[linear-gradient(135deg,var(--muted)_0%,var(--background)_45%,var(--muted)_100%)]">
-                    <div className="flex flex-col items-center gap-2 text-muted-foreground">
-                      <ImagesIcon className="size-10" />
-                      <span className="text-sm font-medium">
-                        {t('projects.images.placeholder', {
-                          index: index + 1,
-                        })}
-                      </span>
-                    </div>
+                  <div className="relative aspect-video bg-muted">
+                    <img
+                      alt={`${project.name}: ${image.caption}`}
+                      className="absolute inset-0 size-full object-contain"
+                      decoding="async"
+                      loading="lazy"
+                      src={image.src}
+                    />
                   </div>
                   <figcaption className="flex items-center justify-between gap-3 border-t bg-card px-4 py-3 text-sm">
-                    <span className="font-medium">
-                      {t(`projects.images.slides.${imageId}`)}
-                    </span>
+                    <span className="font-medium">{image.caption}</span>
                     <span className="text-muted-foreground">
-                      {index + 1}/{placeholderImages.length}
+                      {index + 1}/{images.length}
                     </span>
                   </figcaption>
                 </figure>
@@ -153,11 +157,14 @@ export function ProjectsPage() {
   }, [activeCategory, activeStatus, projects, query, t])
 
   return (
-    <main className="flex flex-1 flex-col bg-background">
+    <div className="flex flex-1 flex-col bg-background">
       <section className="border-b px-6 py-8 md:px-10 lg:px-12">
         <PageContainer className="flex flex-col gap-6">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div className="inline-flex w-fit items-center gap-2 rounded-md border bg-muted/40 px-3 py-1 text-sm text-muted-foreground">
+            <div
+              className="animate-rise-in inline-flex w-fit items-center gap-2 rounded-md border bg-muted/40 px-3 py-1 text-sm text-muted-foreground"
+              style={stagger(0)}
+            >
               <FolderGit2Icon className="size-4" />
               about/projects.tsx
             </div>
@@ -171,15 +178,24 @@ export function ProjectsPage() {
 
           <div className="grid gap-6 lg:grid-cols-[1fr_320px] lg:items-end">
             <div className="space-y-3">
-              <h1 className="max-w-3xl text-4xl font-semibold tracking-normal text-foreground md:text-5xl">
+              <h1
+                className="animate-rise-in max-w-3xl text-4xl font-semibold tracking-normal text-foreground md:text-5xl"
+                style={stagger(1)}
+              >
                 {t('projects.title')}
               </h1>
-              <p className="max-w-3xl text-lg leading-8 text-muted-foreground">
+              <p
+                className="animate-rise-in max-w-3xl text-lg leading-8 text-muted-foreground"
+                style={stagger(2)}
+              >
                 {t('projects.intro')}
               </p>
             </div>
 
-            <div className="grid grid-cols-3 gap-3 rounded-md border bg-card p-4">
+            <div
+              className="animate-rise-in grid grid-cols-3 gap-3 rounded-md border bg-card p-4"
+              style={stagger(3)}
+            >
               <div>
                 <p className="text-2xl font-semibold">{projects.length}</p>
                 <p className="mt-1 text-xs text-muted-foreground">
@@ -269,11 +285,16 @@ export function ProjectsPage() {
       </section>
 
       <section className="px-6 py-8 md:px-10 lg:px-12">
-        <PageContainer className="grid gap-4 lg:grid-cols-2">
-          {filteredProjects.map((project) => (
+        {/* Remount on filter change so the visible cards replay their entrance. */}
+        <PageContainer
+          key={`${activeCategory}-${activeStatus}`}
+          className="grid gap-4 lg:grid-cols-2"
+        >
+          {filteredProjects.map((project, index) => (
             <article
               key={project.name}
-              className="flex min-h-[500px] flex-col rounded-md border bg-card p-5 text-card-foreground"
+              className="animate-rise-in card-hover flex min-h-[500px] flex-col rounded-md border bg-card p-5 text-card-foreground"
+              style={stagger(index + 2)}
             >
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
@@ -350,8 +371,16 @@ export function ProjectsPage() {
                 ))}
               </div>
 
-              <div className="mt-auto flex flex-wrap gap-2 border-t pt-5">
-                <ProjectImagesDialog project={project} />
+              <div className="mt-auto flex flex-wrap items-center gap-2 border-t pt-5">
+                {project.images?.length ? (
+                  <ProjectImagesDialog images={project.images} project={project} />
+                ) : null}
+                {!project.repository && !project.preview ? (
+                  <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+                    <LockIcon className="size-4" />
+                    {t('projects.confidential')}
+                  </p>
+                ) : null}
                 {project.repository ? (
                   <Button asChild size="sm" variant="outline">
                     <a href={project.repository} rel="noreferrer" target="_blank">
@@ -371,8 +400,19 @@ export function ProjectsPage() {
               </div>
             </article>
           ))}
+          {filteredProjects.length === 0 ? (
+            <EmptyState
+              actionLabel={t('projects.clearFilters')}
+              message={t('projects.empty')}
+              onAction={() => {
+                setQuery('')
+                setActiveCategory('all')
+                setActiveStatus('all')
+              }}
+            />
+          ) : null}
         </PageContainer>
       </section>
-    </main>
+    </div>
   )
 }

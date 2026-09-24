@@ -7,9 +7,11 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { EmptyState } from '@/components/empty-state'
 import { PageContainer } from '@/components/page-container'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { stagger } from '@/lib/utils'
 
 type StackLevel = 'advanced' | 'intermediate' | 'exploratory'
 type StackCategory =
@@ -89,11 +91,14 @@ export function StacksPage() {
   }, [activeCategory, activeLevel, query, stacks, t])
 
   return (
-    <main className="flex flex-1 flex-col bg-background">
+    <div className="flex flex-1 flex-col bg-background">
       <section className="border-b px-6 py-8 md:px-10 lg:px-12">
         <PageContainer className="flex flex-col gap-6">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div className="inline-flex w-fit items-center gap-2 rounded-md border bg-muted/40 px-3 py-1 text-sm text-muted-foreground">
+            <div
+              className="animate-rise-in inline-flex w-fit items-center gap-2 rounded-md border bg-muted/40 px-3 py-1 text-sm text-muted-foreground"
+              style={stagger(0)}
+            >
               <FolderGit2Icon className="size-4" />
               about/stacks.tsx
             </div>
@@ -105,10 +110,16 @@ export function StacksPage() {
             </p>
           </div>
           <div className="space-y-3">
-            <h1 className="max-w-3xl text-4xl font-semibold tracking-normal text-foreground md:text-5xl">
+            <h1
+              className="animate-rise-in max-w-3xl text-4xl font-semibold tracking-normal text-foreground md:text-5xl"
+              style={stagger(1)}
+            >
               {t('stacks.title')}
             </h1>
-            <p className="max-w-3xl text-lg leading-8 text-muted-foreground">
+            <p
+              className="animate-rise-in max-w-3xl text-lg leading-8 text-muted-foreground"
+              style={stagger(2)}
+            >
               {t('stacks.intro')}
             </p>
           </div>
@@ -177,11 +188,16 @@ export function StacksPage() {
       </section>
 
       <section className="px-6 py-8 md:px-10 lg:px-12">
-        <PageContainer className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {filteredStacks.map((stack) => (
+        {/* Remount on filter change so the visible cards replay their entrance. */}
+        <PageContainer
+          key={`${activeCategory}-${activeLevel}`}
+          className="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
+        >
+          {filteredStacks.map((stack, index) => (
             <article
               key={stack.name}
-              className="flex min-h-[420px] flex-col rounded-lg border bg-card p-5 text-card-foreground"
+              className="animate-rise-in card-hover flex min-h-[420px] flex-col rounded-lg border bg-card p-5 text-card-foreground"
+              style={stagger(index + 2)}
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -241,8 +257,19 @@ export function StacksPage() {
               </div>
             </article>
           ))}
+          {filteredStacks.length === 0 ? (
+            <EmptyState
+              actionLabel={t('stacks.clearFilters')}
+              message={t('stacks.empty')}
+              onAction={() => {
+                setQuery('')
+                setActiveCategory('all')
+                setActiveLevel('all')
+              }}
+            />
+          ) : null}
         </PageContainer>
       </section>
-    </main>
+    </div>
   )
 }

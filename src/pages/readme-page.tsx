@@ -1,5 +1,6 @@
 import {
   BriefcaseBusinessIcon,
+  DownloadIcon,
   FolderGit2Icon,
   LinkIcon,
   MailIcon,
@@ -8,6 +9,8 @@ import {
 import { useTranslation } from 'react-i18next'
 
 import { PageContainer } from '@/components/page-container'
+import { Button } from '@/components/ui/button'
+import { stagger } from '@/lib/utils'
 
 const skills = [
   'ObjectScript',
@@ -39,25 +42,54 @@ export function ReadmePage() {
   }) as Experience[]
 
   return (
-    <main className="flex flex-1 flex-col bg-background">
+    <div className="flex flex-1 flex-col bg-background">
       <section className="border-b px-6 py-8 md:px-10 lg:px-12">
         <PageContainer className="flex flex-col gap-6">
           <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
             <div className="space-y-4">
               <div className="space-y-3">
-                <div className="inline-flex w-fit items-center gap-2 rounded-md border bg-muted/40 px-3 py-1 text-sm text-muted-foreground">
+                <div
+                  className="animate-rise-in inline-flex w-fit items-center gap-2 rounded-md border bg-muted/40 px-3 py-1 text-sm text-muted-foreground"
+                  style={stagger(0)}
+                >
                   <FolderGit2Icon className="size-4" />
                   about/README.md
                 </div>
-                <h1 className="max-w-3xl text-4xl font-semibold tracking-normal text-foreground md:text-5xl">
+                <h1
+                  className="animate-rise-in max-w-3xl text-4xl font-semibold tracking-normal text-foreground md:text-5xl"
+                  style={stagger(1)}
+                >
                   Lucas Pedrozo Soares
                 </h1>
-                <p className="max-w-3xl text-lg leading-8 text-muted-foreground">
+                <p
+                  className="animate-rise-in max-w-3xl text-lg leading-8 text-muted-foreground"
+                  style={stagger(2)}
+                >
                   {t('readme.hero')}
                 </p>
               </div>
+              <div
+                className="animate-rise-in flex flex-wrap gap-2"
+                style={stagger(3)}
+              >
+                <Button asChild>
+                  <a download href={t('readme.cvFile')}>
+                    <DownloadIcon />
+                    {t('readme.downloadCv')}
+                  </a>
+                </Button>
+                <Button asChild variant="outline">
+                  <a href="mailto:lucas.pedr.soares@gmail.com">
+                    <MailIcon />
+                    {t('readme.getInTouch')}
+                  </a>
+                </Button>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-2 text-sm text-muted-foreground">
+            <div
+              className="animate-rise-in flex flex-wrap gap-2 text-sm text-muted-foreground"
+              style={stagger(4)}
+            >
               <span className="inline-flex items-center gap-2 rounded-md border px-3 py-2">
                 <MapPinIcon className="size-4" />
                 Joinville, SC
@@ -70,10 +102,11 @@ export function ReadmePage() {
           </div>
 
           <div className="grid gap-3 md:grid-cols-3">
-            {highlights.map((item) => (
+            {highlights.map((item, index) => (
               <p
                 key={item}
-                className="rounded-lg border bg-card p-4 text-sm leading-6 text-card-foreground"
+                className="animate-rise-in card-hover rounded-lg border bg-card p-4 text-sm leading-6 text-card-foreground"
+                style={stagger(index + 5)}
               >
                 {item}
               </p>
@@ -94,7 +127,10 @@ export function ReadmePage() {
                   {t('readme.aboutTitle')}
                 </h2>
               </div>
-              <div className="rounded-lg border bg-card p-5 text-card-foreground">
+              <div
+                className="animate-rise-in card-hover rounded-lg border bg-card p-5 text-card-foreground"
+                style={stagger(5)}
+              >
                 <p className="leading-7 text-muted-foreground">
                   {t('readme.aboutText')}
                 </p>
@@ -111,10 +147,11 @@ export function ReadmePage() {
                 </h2>
               </div>
               <div className="space-y-3">
-                {experiences.map((experience) => (
+                {experiences.map((experience, index) => (
                   <article
                     key={`${experience.company}-${experience.role}`}
-                    className="rounded-lg border bg-card p-5"
+                    className="animate-rise-in card-hover rounded-lg border bg-card p-5"
+                    style={stagger(index + 6)}
                   >
                     <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
                       <div>
@@ -138,13 +175,16 @@ export function ReadmePage() {
           </div>
 
           <aside className="space-y-6">
-            <section className="rounded-lg border bg-card p-5">
+            <section
+              className="animate-rise-in rounded-lg border bg-card p-5"
+              style={stagger(6)}
+            >
               <h2 className="text-lg font-semibold tracking-normal">Stack</h2>
               <div className="mt-4 flex flex-wrap gap-2">
                 {skills.map((skill) => (
                   <span
                     key={skill}
-                    className="rounded-md border bg-muted/40 px-3 py-1 text-sm text-muted-foreground"
+                    className="rounded-md border bg-muted/40 px-3 py-1 text-sm text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground"
                   >
                     {skill}
                   </span>
@@ -152,40 +192,46 @@ export function ReadmePage() {
               </div>
             </section>
 
-            <section className="rounded-lg border bg-card p-5">
+            <section
+              className="animate-rise-in rounded-lg border bg-card p-5"
+              style={stagger(7)}
+            >
               <h2 className="text-lg font-semibold tracking-normal">
                 {t('readme.contactTitle')}
               </h2>
               <div className="mt-4 space-y-3 text-sm text-muted-foreground">
                 <a
-                  className="flex items-center gap-2 hover:text-foreground"
+                  className="group flex items-center gap-2 transition-colors hover:text-foreground"
                   href="mailto:lucas.pedr.soares@gmail.com"
                 >
-                  <MailIcon className="size-4" />
+                  <MailIcon className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
                   lucas.pedr.soares@gmail.com
                 </a>
                 <a
-                  className="flex items-center gap-2 hover:text-foreground"
+                  className="group flex items-center gap-2 transition-colors hover:text-foreground"
                   href="https://www.linkedin.com/in/lucaspedrozo/"
                   rel="noreferrer"
                   target="_blank"
                 >
-                  <LinkIcon className="size-4" />
+                  <LinkIcon className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
                   linkedin.com/in/lucaspedrozo
                 </a>
                 <a
-                  className="flex items-center gap-2 hover:text-foreground"
+                  className="group flex items-center gap-2 transition-colors hover:text-foreground"
                   href="https://github.com/lucassPedrozo"
                   rel="noreferrer"
                   target="_blank"
                 >
-                  <FolderGit2Icon className="size-4" />
+                  <FolderGit2Icon className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
                   github.com/lucassPedrozo
                 </a>
               </div>
             </section>
 
-            <section className="rounded-lg border bg-card p-5">
+            <section
+              className="animate-rise-in rounded-lg border bg-card p-5"
+              style={stagger(8)}
+            >
               <h2 className="text-lg font-semibold tracking-normal">
                 {t('readme.summaryTitle')}
               </h2>
@@ -213,7 +259,10 @@ export function ReadmePage() {
               </dl>
             </section>
 
-            <section className="rounded-lg border bg-card p-5">
+            <section
+              className="animate-rise-in rounded-lg border bg-card p-5"
+              style={stagger(9)}
+            >
               <h2 className="text-lg font-semibold tracking-normal">
                 {t('readme.formationTitle')}
               </h2>
@@ -224,6 +273,6 @@ export function ReadmePage() {
           </aside>
         </PageContainer>
       </section>
-    </main>
+    </div>
   )
 }
