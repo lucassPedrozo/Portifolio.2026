@@ -69,10 +69,7 @@ export function PageHeader({
               {intro}
             </p>
             {actions ? (
-              <div
-                className="animate-rise-in flex flex-wrap gap-2 pt-2"
-                style={stagger(3)}
-              >
+              <div className="animate-rise-in flex flex-wrap gap-2 pt-2" style={stagger(3)}>
                 {actions}
               </div>
             ) : null}

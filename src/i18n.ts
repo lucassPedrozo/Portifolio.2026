@@ -27,9 +27,7 @@ function getInitialLanguage(): SupportedLanguage {
     // Storage can be blocked (private mode); fall back to the browser language.
   }
 
-  const browserLanguages = navigator.languages?.length
-    ? navigator.languages
-    : [navigator.language]
+  const browserLanguages = navigator.languages?.length ? navigator.languages : [navigator.language]
 
   for (const language of browserLanguages) {
     const baseLanguage = language?.toLowerCase().split('-')[0]

@@ -19,9 +19,7 @@ export function NavUser() {
         </div>
         <div className="min-w-0">
           <p className="truncate text-sm font-medium">Lucas Pedrozo Soares</p>
-          <p className="truncate text-xs text-sidebar-foreground/60">
-            {t('user.role')}
-          </p>
+          <p className="truncate text-xs text-sidebar-foreground/60">{t('user.role')}</p>
         </div>
       </div>
 

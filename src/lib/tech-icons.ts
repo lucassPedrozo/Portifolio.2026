@@ -1,10 +1,5 @@
 import type { ComponentType } from 'react'
-import {
-  DatabaseIcon,
-  LanguagesIcon,
-  PlugIcon,
-  ServerCogIcon,
-} from 'lucide-react'
+import { DatabaseIcon, LanguagesIcon, PlugIcon, ServerCogIcon } from 'lucide-react'
 import {
   SiCplusplus,
   SiCss,

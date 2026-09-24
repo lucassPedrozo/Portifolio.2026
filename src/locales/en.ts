@@ -22,8 +22,7 @@ export const en = {
   sidebar: {
     about: 'About',
     repositories: 'Repositories',
-    privateNote:
-      'Client and ERP work is confidential. See the case studies in projects.tsx.',
+    privateNote: 'Client and ERP work is confidential. See the case studies in projects.tsx.',
     viewAll: 'View all on GitHub',
     websites: 'Developed websites',
   },
@@ -37,8 +36,7 @@ export const en = {
     role: 'Software Developer',
   },
   readme: {
-    hero:
-      'Software Developer with experience in WordPress, ERP, integrations, web development, and technical support.',
+    hero: 'Software Developer with experience in WordPress, ERP, integrations, web development, and technical support.',
     downloadCv: 'Download CV',
     cvFile: '/cv/lucas-pedrozo-soares-cv-en.pdf',
     getInTouch: 'Get in touch',
@@ -165,7 +163,12 @@ export const en = {
         result:
           'I gathered requirements, implemented custom routines in Caché and InterSystems IRIS ObjectScript, optimized SQL queries, investigated production issues, and built API integrations.',
         stack: ['ObjectScript', 'InterSystems IRIS', 'Caché', 'SQL', 'MySQL', 'REST APIs'],
-        highlights: ['Business rules', 'Production support', 'API integrations', 'Query optimization'],
+        highlights: [
+          'Business rules',
+          'Production support',
+          'API integrations',
+          'Query optimization',
+        ],
       },
       {
         name: 'WordPress websites at Joinvix',
@@ -208,8 +211,7 @@ export const en = {
         category: 'wordpress',
         status: 'published',
         year: '2026',
-        summary:
-          'Public WordPress plugin that adds a non-removable footer to websites.',
+        summary: 'Public WordPress plugin that adds a non-removable footer to websites.',
         problem:
           'Standardize the agency credit area across client WordPress sites in a simple, controlled way.',
         result:
@@ -227,8 +229,7 @@ export const en = {
           'Calculator built with JavaScript, HTML, and CSS to practice logic and interface work.',
         problem:
           'Practice events, math operations, and visual composition in a small, focused project.',
-        result:
-          'Public project published on GitHub Pages, demonstrating front-end fundamentals.',
+        result: 'Public project published on GitHub Pages, demonstrating front-end fundamentals.',
         stack: ['JavaScript', 'HTML', 'CSS'],
         highlights: ['Events', 'Logic', 'GitHub Pages'],
         repository: 'https://github.com/lucassPedrozo/Calculator',
@@ -245,8 +246,7 @@ export const en = {
         year: '2024',
         summary:
           'Experiment with JavaScript, HTML, and CSS to study object generation and physics in the browser.',
-        problem:
-          'Explore visual logic, movement, and object behavior using web technologies.',
+        problem: 'Explore visual logic, movement, and object behavior using web technologies.',
         result:
           'Public study published on GitHub Pages, connecting programming, visual experimentation, and problem solving.',
         stack: ['JavaScript', 'HTML', 'CSS'],
@@ -263,12 +263,10 @@ export const en = {
         category: 'webApp',
         status: 'published',
         year: '2024',
-        summary:
-          'Public JavaScript application focused on studying and practicing web interfaces.',
+        summary: 'Public JavaScript application focused on studying and practicing web interfaces.',
         problem:
           'Practice interface logic, state manipulation, and organization of a small web tool.',
-        result:
-          'Project published on GitHub, reinforcing JavaScript, HTML, and CSS fundamentals.',
+        result: 'Project published on GitHub, reinforcing JavaScript, HTML, and CSS fundamentals.',
         stack: ['JavaScript', 'HTML', 'CSS'],
         highlights: ['JavaScript', 'Web interface', 'Public project'],
         repository: 'https://github.com/lucassPedrozo/passwordApp',
@@ -382,8 +380,7 @@ export const en = {
         level: 'intermediate',
         type: 'language',
         years: 'Professional experience',
-        experience:
-          'I use it in WordPress contexts, plugins, and custom website features.',
+        experience: 'I use it in WordPress contexts, plugins, and custom website features.',
         reason:
           'PHP expands the ability to adapt WordPress beyond visual configuration and ready-made plugins.',
         proof:
@@ -412,10 +409,8 @@ export const en = {
         years: 'Practical experience',
         experience:
           'I use it in modern React projects to type components, data, and interface flows.',
-        reason:
-          'It helps reduce errors, document contracts, and make code safer to maintain.',
-        proof:
-          'This portfolio uses React with TypeScript, Vite, and reusable components.',
+        reason: 'It helps reduce errors, document contracts, and make code safer to maintain.',
+        proof: 'This portfolio uses React with TypeScript, Vite, and reusable components.',
         tags: ['typing', 'react', 'maintenance'],
       },
       {
@@ -466,12 +461,10 @@ export const en = {
         level: 'exploratory',
         type: 'framework',
         years: 'Knowledge',
-        experience:
-          'I have Laravel knowledge as part of my PHP web development background.',
+        experience: 'I have Laravel knowledge as part of my PHP web development background.',
         reason:
           'Laravel organizes PHP projects with routes, controllers, and known patterns from the web ecosystem.',
-        proof:
-          'It appears in my technical knowledge set alongside PHP, WordPress, and Node.js.',
+        proof: 'It appears in my technical knowledge set alongside PHP, WordPress, and Node.js.',
         tags: ['php', 'framework', 'web'],
       },
       {
@@ -498,8 +491,7 @@ export const en = {
           'I use them to version code, organize projects, track changes, and maintain public repositories.',
         reason:
           'Version control is essential for collaboration, traceability, and safe code maintenance.',
-        proof:
-          'My public GitHub profile brings together projects, studies, and this portfolio.',
+        proof: 'My public GitHub profile brings together projects, studies, and this portfolio.',
         tags: ['git', 'github', 'versioning'],
       },
       {

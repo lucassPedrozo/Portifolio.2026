@@ -10,11 +10,7 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
 import { Separator } from '@/components/ui/separator'
-import {
-  SidebarInset,
-  SidebarProvider,
-  SidebarTrigger,
-} from '@/components/ui/sidebar'
+import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { ExternalLinkDialog } from '@/components/external-link-dialog'
 import { LanguageToggle } from '@/components/language-toggle'
@@ -72,7 +68,7 @@ function App() {
                 <BreadcrumbItem>
                   <BreadcrumbPage
                     key={activeFile}
-                    className="animate-in fade-in slide-in-from-left-1 duration-300"
+                    className="animate-in duration-300 fade-in slide-in-from-left-1"
                   >
                     {activeFile}
                   </BreadcrumbPage>
@@ -84,10 +80,7 @@ function App() {
               <ThemeToggle />
             </div>
           </header>
-          <div
-            key={activeFile}
-            className="animate-page-in @container/main flex flex-1 flex-col"
-          >
+          <div key={activeFile} className="animate-page-in @container/main flex flex-1 flex-col">
             {activePage}
           </div>
         </SidebarInset>

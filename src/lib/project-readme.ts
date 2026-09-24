@@ -14,13 +14,7 @@ export type GitHubRepositoryInfo = {
 }
 
 type ProjectReadmeField =
-  | 'category'
-  | 'summary'
-  | 'context'
-  | 'result'
-  | 'highlights'
-  | 'stacks'
-  | 'images'
+  'category' | 'summary' | 'context' | 'result' | 'highlights' | 'stacks' | 'images'
 
 const fieldLabels = {
   category: ['categoria do projeto', 'project category'],
@@ -39,9 +33,7 @@ export function getGitHubRepositoryInfo(repositoryUrl?: string) {
     return null
   }
 
-  const match = repositoryUrl.match(
-    /^https:\/\/github\.com\/([^/\s]+)\/([^/\s#?]+)\/?$/i,
-  )
+  const match = repositoryUrl.match(/^https:\/\/github\.com\/([^/\s]+)\/([^/\s#?]+)\/?$/i)
 
   if (!match) {
     return null
@@ -104,9 +96,7 @@ function getHookSection(markdown: string) {
     return null
   }
 
-  const end = lines.findIndex(
-    (line, index) => index > start && /^##\s+/.test(line.trim()),
-  )
+  const end = lines.findIndex((line, index) => index > start && /^##\s+/.test(line.trim()))
 
   return lines.slice(start + 1, end === -1 ? undefined : end).join('\n')
 }

@@ -28,8 +28,7 @@ const pages = [
   {
     path: '/contacts',
     title: 'Contato | Lucas Pedrozo Soares',
-    description:
-      'Canais de contato de Lucas Pedrozo Soares: e-mail, telefone, LinkedIn e GitHub.',
+    description: 'Canais de contato de Lucas Pedrozo Soares: e-mail, telefone, LinkedIn e GitHub.',
   },
 ]
 
@@ -41,8 +40,14 @@ function replaceMeta(html: string, page: (typeof pages)[number]) {
     .replace(/(<meta\s+name="description"\s+content=")[^"]*"/, `$1${page.description}"`)
     .replace(/(<meta\s+property="og:description"\s+content=")[^"]*"/, `$1${page.description}"`)
     .replace(/(<meta\s+name="twitter:description"\s+content=")[^"]*"/, `$1${page.description}"`)
-    .replace(`<link rel="canonical" href="${siteUrl}/" />`, `<link rel="canonical" href="${url}" />`)
-    .replace(`<meta property="og:url" content="${siteUrl}/" />`, `<meta property="og:url" content="${url}" />`)
+    .replace(
+      `<link rel="canonical" href="${siteUrl}/" />`,
+      `<link rel="canonical" href="${url}" />`,
+    )
+    .replace(
+      `<meta property="og:url" content="${siteUrl}/" />`,
+      `<meta property="og:url" content="${url}" />`,
+    )
 }
 
 function routePages(): Plugin {

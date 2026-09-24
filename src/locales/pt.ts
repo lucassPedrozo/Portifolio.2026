@@ -39,8 +39,7 @@ export const pt: typeof en = {
     role: 'Desenvolvedor de Software',
   },
   readme: {
-    hero:
-      'Desenvolvedor de Software com experiência em WordPress, ERP, integrações, desenvolvimento web e suporte técnico.',
+    hero: 'Desenvolvedor de Software com experiência em WordPress, ERP, integrações, desenvolvimento web e suporte técnico.',
     downloadCv: 'Baixar currículo',
     cvFile: '/cv/lucas-pedrozo-soares-curriculo.pdf',
     getInTouch: 'Entrar em contato',
@@ -167,7 +166,12 @@ export const pt: typeof en = {
         result:
           'Levantei requisitos, implementei rotinas personalizadas em Caché e InterSystems IRIS ObjectScript, otimizei consultas SQL, investiguei erros em produção e construí integrações por APIs.',
         stack: ['ObjectScript', 'InterSystems IRIS', 'Caché', 'SQL', 'MySQL', 'APIs REST'],
-        highlights: ['Regras de negócio', 'Suporte à produção', 'Integrações por API', 'Otimização de consultas'],
+        highlights: [
+          'Regras de negócio',
+          'Suporte à produção',
+          'Integrações por API',
+          'Otimização de consultas',
+        ],
       },
       {
         name: 'Sites WordPress na Joinvix',
@@ -196,7 +200,12 @@ export const pt: typeof en = {
         result:
           'Aplicação React e TypeScript com URLs compartilháveis por página, busca, filtros, tema claro/escuro, conteúdo em português e inglês e metadados de SEO.',
         stack: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'shadcn/ui', 'i18next'],
-        highlights: ['Layout de repositório', 'Bilíngue', 'Tema claro/escuro', 'Componentes reutilizáveis'],
+        highlights: [
+          'Layout de repositório',
+          'Bilíngue',
+          'Tema claro/escuro',
+          'Componentes reutilizáveis',
+        ],
         repository: 'https://github.com/lucassPedrozo/Portifolio.2026',
         preview: 'https://lucas.pedrozo.dev.br/',
         images: [
@@ -210,8 +219,7 @@ export const pt: typeof en = {
         category: 'wordpress',
         status: 'published',
         year: '2026',
-        summary:
-          'Plugin WordPress público que adiciona um rodapé irremovível aos sites.',
+        summary: 'Plugin WordPress público que adiciona um rodapé irremovível aos sites.',
         problem:
           'Padronizar a área de créditos da agência nos sites WordPress dos clientes de forma simples e controlada.',
         result:
@@ -265,12 +273,10 @@ export const pt: typeof en = {
         category: 'webApp',
         status: 'published',
         year: '2024',
-        summary:
-          'Aplicação pública em JavaScript voltada ao estudo e à prática de interfaces web.',
+        summary: 'Aplicação pública em JavaScript voltada ao estudo e à prática de interfaces web.',
         problem:
           'Praticar lógica de interface, manipulação de estado e organização de uma pequena ferramenta web.',
-        result:
-          'Projeto publicado no GitHub, reforçando fundamentos de JavaScript, HTML e CSS.',
+        result: 'Projeto publicado no GitHub, reforçando fundamentos de JavaScript, HTML e CSS.',
         stack: ['JavaScript', 'HTML', 'CSS'],
         highlights: ['JavaScript', 'Interface web', 'Projeto público'],
         repository: 'https://github.com/lucassPedrozo/passwordApp',
@@ -416,8 +422,7 @@ export const pt: typeof en = {
           'Uso em projetos React modernos para tipar componentes, dados e fluxos de interface.',
         reason:
           'Ajuda a reduzir erros, documentar contratos e deixar o código mais seguro para manutenção.',
-        proof:
-          'Este portfólio usa React com TypeScript, Vite e componentes reutilizáveis.',
+        proof: 'Este portfólio usa React com TypeScript, Vite e componentes reutilizáveis.',
         tags: ['tipagem', 'react', 'manutenção'],
       },
       {
@@ -444,8 +449,7 @@ export const pt: typeof en = {
           'Tenho conhecimento em Node.js para apoio ao desenvolvimento web, scripts e integrações.',
         reason:
           'Node.js permite usar JavaScript também fora do navegador, criando APIs e rotinas auxiliares.',
-        proof:
-          'Faz parte da minha base técnica, junto com JavaScript, React, Laravel e APIs REST.',
+        proof: 'Faz parte da minha base técnica, junto com JavaScript, React, Laravel e APIs REST.',
         tags: ['api', 'scripts', 'backend'],
       },
       {
@@ -454,8 +458,7 @@ export const pt: typeof en = {
         level: 'advanced',
         type: 'integration',
         years: 'Experiência profissional',
-        experience:
-          'Consumo e integro APIs para consulta, tratamento e cruzamento de informações.',
+        experience: 'Consumo e integro APIs para consulta, tratamento e cruzamento de informações.',
         reason:
           'Integrações conectam sistemas, reduzem operações manuais e viabilizam soluções alinhadas às regras de negócio.',
         proof:
@@ -500,8 +503,7 @@ export const pt: typeof en = {
           'Uso para versionar código, organizar projetos, acompanhar alterações e manter repositórios públicos.',
         reason:
           'Versionamento é essencial para colaboração, rastreabilidade e manutenção segura de código.',
-        proof:
-          'Meu perfil público no GitHub reúne projetos, estudos e este portfólio.',
+        proof: 'Meu perfil público no GitHub reúne projetos, estudos e este portfólio.',
         tags: ['git', 'github', 'versionamento'],
       },
       {
@@ -514,8 +516,7 @@ export const pt: typeof en = {
           'Usei em projetos de peças metálicas, desenhos técnicos, preparação para CNC e automação de projetos personalizados.',
         reason:
           'Essa experiência reforça organização técnica, leitura de requisitos e trabalho entre engenharia e produção.',
-        proof:
-          'Atuei como Projetista na Eletropoll, colaborando com engenharia e produção.',
+        proof: 'Atuei como Projetista na Eletropoll, colaborando com engenharia e produção.',
         tags: ['solidworks', 'driveworks', 'engenharia'],
       },
     ],

@@ -39,9 +39,7 @@ export function ThemeToggle() {
       role="switch"
       type="button"
     >
-      <span className="sr-only">
-        {label}
-      </span>
+      <span className="sr-only">{label}</span>
       <SunIcon className="absolute left-2 size-3.5" />
       <MoonIcon className="absolute right-2 size-3.5" />
       <span

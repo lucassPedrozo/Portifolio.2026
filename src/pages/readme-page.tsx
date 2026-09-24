@@ -149,9 +149,7 @@ export function ReadmePage() {
                 className="animate-rise-in card-hover rounded-lg border bg-card p-5 text-card-foreground"
                 style={stagger(5)}
               >
-                <p className="leading-7 text-muted-foreground">
-                  {t('readme.aboutText')}
-                </p>
+                <p className="leading-7 text-muted-foreground">{t('readme.aboutText')}</p>
               </div>
             </section>
 
@@ -181,9 +179,7 @@ export function ReadmePage() {
                         </div>
                       </div>
                     </div>
-                    <p className="mt-4 leading-7 text-muted-foreground">
-                      {experience.description}
-                    </p>
+                    <p className="mt-4 leading-7 text-muted-foreground">{experience.description}</p>
                   </article>
                 ))}
               </div>
@@ -191,10 +187,7 @@ export function ReadmePage() {
           </div>
 
           <aside className="grid content-start gap-6 @2xl/main:grid-cols-2 @5xl/main:grid-cols-1">
-            <section
-              className="animate-rise-in rounded-lg border bg-card p-5"
-              style={stagger(6)}
-            >
+            <section className="animate-rise-in rounded-lg border bg-card p-5" style={stagger(6)}>
               <CardTitle icon={Layers3Icon}>Stack</CardTitle>
               <div className="mt-4 flex flex-wrap gap-2">
                 {skills.map((skill) => (
@@ -205,10 +198,7 @@ export function ReadmePage() {
               </div>
             </section>
 
-            <section
-              className="animate-rise-in rounded-lg border bg-card p-5"
-              style={stagger(7)}
-            >
+            <section className="animate-rise-in rounded-lg border bg-card p-5" style={stagger(7)}>
               <CardTitle icon={AtSignIcon}>{t('readme.contactTitle')}</CardTitle>
               <div className="mt-4 space-y-3 text-sm text-muted-foreground">
                 {contactLinks.map(({ icon: Icon, label, href }) => (
@@ -226,10 +216,7 @@ export function ReadmePage() {
               </div>
             </section>
 
-            <section
-              className="animate-rise-in rounded-lg border bg-card p-5"
-              style={stagger(8)}
-            >
+            <section className="animate-rise-in rounded-lg border bg-card p-5" style={stagger(8)}>
               <CardTitle icon={ListChecksIcon}>{t('readme.summaryTitle')}</CardTitle>
               <dl className="mt-4 grid gap-3 text-sm">
                 {summary.map(({ icon: Icon, label, value }) => (
@@ -244,13 +231,8 @@ export function ReadmePage() {
               </dl>
             </section>
 
-            <section
-              className="animate-rise-in rounded-lg border bg-card p-5"
-              style={stagger(9)}
-            >
-              <CardTitle icon={GraduationCapIcon}>
-                {t('readme.formationTitle')}
-              </CardTitle>
+            <section className="animate-rise-in rounded-lg border bg-card p-5" style={stagger(9)}>
+              <CardTitle icon={GraduationCapIcon}>{t('readme.formationTitle')}</CardTitle>
               <p className="mt-4 text-sm leading-6 text-muted-foreground">
                 {t('readme.formationText')}
               </p>

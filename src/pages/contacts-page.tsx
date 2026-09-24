@@ -168,7 +168,7 @@ export function ContactsPage() {
                     key={`${line}-${index}`}
                     style={stagger(index)}
                   >
-                    <span className="select-none pr-4 text-muted-foreground/60">
+                    <span className="pr-4 text-muted-foreground/60 select-none">
                       {String(index + 1).padStart(2, '0')}
                     </span>
                     <JsonLine line={line} />
@@ -179,10 +179,7 @@ export function ContactsPage() {
           </section>
 
           <aside className="grid content-start gap-4">
-            <section
-              className="animate-rise-in rounded-lg border bg-card p-5"
-              style={stagger(5)}
-            >
+            <section className="animate-rise-in rounded-lg border bg-card p-5" style={stagger(5)}>
               <CardTitle icon={AtSignIcon}>{t('contacts.channels')}</CardTitle>
               <div className="mt-4 grid gap-3">
                 {contactMethods.map((method) => (
@@ -198,19 +195,14 @@ export function ContactsPage() {
                       <span className="block font-medium">
                         {method.labelKey ? t(method.labelKey) : method.label}
                       </span>
-                      <span className="block truncate text-muted-foreground">
-                        {method.value}
-                      </span>
+                      <span className="block truncate text-muted-foreground">{method.value}</span>
                     </span>
                   </a>
                 ))}
               </div>
             </section>
 
-            <section
-              className="animate-rise-in rounded-lg border bg-card p-5"
-              style={stagger(6)}
-            >
+            <section className="animate-rise-in rounded-lg border bg-card p-5" style={stagger(6)}>
               <CardTitle icon={ClipboardListIcon}>{t('contacts.briefing')}</CardTitle>
               <p className="mt-3 text-sm leading-6 text-muted-foreground">
                 {t('contacts.briefingText')}
@@ -223,14 +215,9 @@ export function ContactsPage() {
               </Button>
             </section>
 
-            <section
-              className="animate-rise-in rounded-lg border bg-card p-5"
-              style={stagger(7)}
-            >
+            <section className="animate-rise-in rounded-lg border bg-card p-5" style={stagger(7)}>
               <CardTitle icon={MapPinIcon}>{t('contacts.location')}</CardTitle>
-              <p className="mt-3 text-sm text-muted-foreground">
-                {contacts.location}
-              </p>
+              <p className="mt-3 text-sm text-muted-foreground">{contacts.location}</p>
             </section>
           </aside>
         </PageContainer>

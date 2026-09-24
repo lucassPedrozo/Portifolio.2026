@@ -104,8 +104,7 @@ export function StacksPage() {
       const categoryLabel = t(`stacks.categories.${stack.category}`)
       const typeLabel = t(`stacks.types.${stack.type}`)
       const levelLabel = t(`stacks.levels.${stack.level}`)
-      const matchesCategory =
-        activeCategory === 'all' || stack.category === activeCategory
+      const matchesCategory = activeCategory === 'all' || stack.category === activeCategory
       const matchesLevel = activeLevel === 'all' || stack.level === activeLevel
       const searchableContent = [
         stack.name,
@@ -120,8 +119,7 @@ export function StacksPage() {
         .join(' ')
         .toLowerCase()
       const matchesQuery =
-        normalizedQuery.length === 0 ||
-        searchableContent.includes(normalizedQuery)
+        normalizedQuery.length === 0 || searchableContent.includes(normalizedQuery)
 
       return matchesCategory && matchesLevel && matchesQuery
     })
@@ -140,11 +138,7 @@ export function StacksPage() {
         title={t('stacks.title')}
       />
 
-      <FilterBar
-        onQueryChange={setQuery}
-        query={query}
-        searchLabel={t('stacks.search')}
-      >
+      <FilterBar onQueryChange={setQuery} query={query} searchLabel={t('stacks.search')}>
         <FilterGroup
           icon={TagIcon}
           label={t('stacks.category')}
@@ -193,12 +187,9 @@ export function StacksPage() {
                   </span>
                 </div>
                 <p className="mt-4 text-sm text-muted-foreground">
-                  {t(`stacks.categories.${stack.category}`)} /{' '}
-                  {t(`stacks.types.${stack.type}`)}
+                  {t(`stacks.categories.${stack.category}`)} / {t(`stacks.types.${stack.type}`)}
                 </p>
-                <h2 className="mt-1 text-2xl font-semibold tracking-normal">
-                  {stack.name}
-                </h2>
+                <h2 className="mt-1 text-2xl font-semibold tracking-normal">{stack.name}</h2>
 
                 <div className="mt-4 flex flex-wrap gap-2">
                   <Tag icon={ClockIcon} variant="muted">
@@ -225,17 +216,13 @@ export function StacksPage() {
                       <LightbulbIcon className="size-4 text-muted-foreground" />
                       {t('stacks.reason')}
                     </div>
-                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                      {stack.reason}
-                    </p>
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">{stack.reason}</p>
                   </section>
                 </div>
 
                 <div className="mt-auto flex gap-2.5 border-t pt-5">
                   <BadgeCheckIcon className="mt-1 size-4 shrink-0 text-brand-ink" />
-                  <p className="text-sm leading-6 text-muted-foreground">
-                    {stack.proof}
-                  </p>
+                  <p className="text-sm leading-6 text-muted-foreground">{stack.proof}</p>
                 </div>
               </article>
             )

@@ -26,9 +26,7 @@ export function LanguageToggle() {
             aria-pressed={isActive}
             className={cn(
               'h-6 rounded-full px-2 text-xs font-medium transition-colors hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
-              isActive
-                ? 'bg-background text-foreground shadow-sm'
-                : 'text-muted-foreground',
+              isActive ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground',
             )}
             key={language.code}
             onClick={() => void i18n.changeLanguage(language.code)}

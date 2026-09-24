@@ -244,10 +244,7 @@ function DevelopedSitesSection({ query }: { query: string }) {
   }
 
   return (
-    <section
-      className="scroll-mt-40 border-t px-6 py-8 md:px-10 lg:px-12"
-      id="sites"
-    >
+    <section className="scroll-mt-40 border-t px-6 py-8 md:px-10 lg:px-12" id="sites">
       <PageContainer className="flex flex-col gap-5">
         <div className="flex flex-col gap-2 @2xl/main:flex-row @2xl/main:items-end @2xl/main:justify-between">
           <SectionHeading
@@ -295,11 +292,8 @@ export function ProjectsPage() {
   const projects = useMemo(
     () =>
       (t('projects.items', { returnObjects: true }) as Project[]).map((project) =>
-        withReadmeHook(
-          project,
-          language,
-          t(`projects.categories.${project.category}`),
-          (index) => t('projects.images.repository', { index }),
+        withReadmeHook(project, language, t(`projects.categories.${project.category}`), (index) =>
+          t('projects.images.repository', { index }),
         ),
       ),
     [language, t],
@@ -412,7 +406,7 @@ export function ProjectsPage() {
             return (
               <article
                 key={project.name}
-                className="@container animate-rise-in card-hover flex flex-col rounded-lg border bg-card p-5 text-card-foreground"
+                className="animate-rise-in card-hover @container flex flex-col rounded-lg border bg-card p-5 text-card-foreground"
                 style={stagger(index + 2)}
               >
                 <div className="flex items-center justify-between gap-4">
@@ -453,9 +447,7 @@ export function ProjectsPage() {
                       <RocketIcon className="size-4 text-muted-foreground" />
                       {t('projects.result')}
                     </div>
-                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                      {project.result}
-                    </p>
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">{project.result}</p>
                   </section>
                 </div>
 
