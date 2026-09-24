@@ -18,13 +18,10 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { NavUser } from "@/components/nav-user"
-import {
-  ArrowUpRightIcon,
-  ChevronDownIcon,
-  FileIcon,
-  FolderGit2Icon,
-} from "lucide-react"
+import { ChevronDownIcon, FileIcon, FolderGit2Icon } from "lucide-react"
+import { SiGithub } from "react-icons/si"
 import { getPathByFile, type RouteFile } from "@/lib/routes"
+import { getTechIcon } from "@/lib/tech-icons"
 import { cn } from "@/lib/utils"
 
 type Repository = {
@@ -77,11 +74,13 @@ type AppSidebarProps = React.ComponentProps<typeof Sidebar> & {
 }
 
 function RepositoryItem({ repository }: { repository: Repository }) {
+  const LanguageIcon = getTechIcon(repository.language) ?? FolderGit2Icon
+
   return (
     <SidebarMenuItem>
       <SidebarMenuButton asChild tooltip={repository.name}>
         <a href={repository.url} rel="noreferrer" target="_blank">
-          <FolderGit2Icon />
+          <LanguageIcon />
           <span>{repository.name}</span>
         </a>
       </SidebarMenuButton>
@@ -198,7 +197,7 @@ export function AppSidebar({
                   tooltip={t("sidebar.viewAll")}
                 >
                   <a href={githubProfileUrl} rel="noreferrer" target="_blank">
-                    <ArrowUpRightIcon />
+                    <SiGithub />
                     <span>{t("sidebar.viewAll")}</span>
                   </a>
                 </SidebarMenuButton>

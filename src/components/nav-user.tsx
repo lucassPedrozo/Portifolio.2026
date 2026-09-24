@@ -1,5 +1,12 @@
 import { MailIcon, MapPinIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { FaLinkedin } from 'react-icons/fa6'
+import { SiGithub } from 'react-icons/si'
+
+const socialLinks = [
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/lucaspedrozo/', icon: FaLinkedin },
+  { label: 'GitHub', href: 'https://github.com/lucassPedrozo', icon: SiGithub },
+]
 
 export function NavUser() {
   const { t } = useTranslation()
@@ -30,6 +37,22 @@ export function NavUser() {
           <MapPinIcon className="size-3.5 shrink-0" />
           Joinville, SC
         </span>
+      </div>
+
+      <div className="mt-3 flex gap-2 border-t pt-3">
+        {socialLinks.map(({ label, href, icon: Icon }) => (
+          <a
+            key={label}
+            aria-label={label}
+            className="flex size-8 items-center justify-center rounded-md border bg-sidebar text-sidebar-foreground/70 transition-colors hover:border-brand/45 hover:text-brand-ink"
+            href={href}
+            rel="noreferrer"
+            target="_blank"
+            title={label}
+          >
+            <Icon className="size-4" />
+          </a>
+        ))}
       </div>
     </div>
   )
