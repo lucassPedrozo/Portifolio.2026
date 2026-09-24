@@ -25,6 +25,7 @@ export const en = {
     privateNote:
       'Client and ERP work is confidential. See the case studies in projects.tsx.',
     viewAll: 'View all on GitHub',
+    websites: 'Developed websites',
   },
   meta: {
     readme: 'Lucas Pedrozo Soares | Software Developer',
@@ -116,7 +117,27 @@ export const en = {
     clearFilters: 'Clear filters',
     images: {
       open: 'Screenshots',
-      description: 'Screenshots of the published project.',
+      description: 'Screenshots of the published project and images from its repository.',
+      repository: 'Repository image {{index}}',
+      unavailable: 'This image could not be loaded.',
+    },
+    readme: {
+      open: 'Read README',
+      description: 'README from the public repository, read without leaving the portfolio.',
+      loading: 'Loading README...',
+      unavailable: 'README unavailable for this project.',
+      openOnGitHub: 'Open on GitHub',
+    },
+    sites: {
+      eyebrow: 'Client work',
+      title: 'Websites in production',
+      intro: 'Client websites I developed or maintain, published and online.',
+      count: '{{count}} websites',
+      open: 'See the {{count}} live websites',
+      kinds: {
+        institutional: 'Institutional website',
+        landing: 'Landing page',
+      },
     },
     statuses: {
       published: 'Published',
@@ -159,6 +180,7 @@ export const en = {
           'I build responsive layouts with Elementor Pro, BeTheme, and BeBuilder, and handle migrations, DNS, SSL, plugins, forms, performance, security, and direct client support.',
         stack: ['WordPress', 'Elementor Pro', 'BeTheme', 'BeBuilder', 'PHP'],
         highlights: ['Responsive layouts', 'Migrations', 'DNS and SSL', 'Client support'],
+        showsSites: true,
       },
       {
         name: 'Portfolio.2026',

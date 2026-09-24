@@ -18,8 +18,14 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { NavUser } from "@/components/nav-user"
-import { ChevronDownIcon, FileIcon, FolderGit2Icon } from "lucide-react"
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible"
+import { ChevronDownIcon, FileIcon, FolderGit2Icon, GlobeIcon } from "lucide-react"
 import { SiGithub } from "react-icons/si"
+import { developedSites, getSiteUrl } from "@/content/sites"
 import { getPathByFile, type RouteFile } from "@/lib/routes"
 import { getTechIcon } from "@/lib/tech-icons"
 import { cn } from "@/lib/utils"
@@ -205,6 +211,36 @@ export function AppSidebar({
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+
+        <Collapsible className="group/sites">
+          <SidebarGroup>
+            <SidebarGroupLabel asChild>
+              <CollapsibleTrigger className="w-full hover:text-sidebar-foreground">
+                {t("sidebar.websites")}
+                <span className="ml-1.5 text-sidebar-foreground/50 tabular-nums">
+                  {developedSites.length}
+                </span>
+                <ChevronDownIcon className="ml-auto transition-transform group-data-[state=open]/sites:rotate-180" />
+              </CollapsibleTrigger>
+            </SidebarGroupLabel>
+            <CollapsibleContent>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {developedSites.map((site) => (
+                    <SidebarMenuItem key={site.domain}>
+                      <SidebarMenuButton asChild tooltip={site.domain}>
+                        <a href={getSiteUrl(site)} rel="noreferrer" target="_blank">
+                          <GlobeIcon />
+                          <span>{site.domain}</span>
+                        </a>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </CollapsibleContent>
+          </SidebarGroup>
+        </Collapsible>
       </SidebarContent>
       <SidebarFooter>
         <div

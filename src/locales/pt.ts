@@ -27,6 +27,7 @@ export const pt: typeof en = {
     privateNote:
       'Os trabalhos com clientes e ERP são confidenciais. Veja os estudos de caso em projects.tsx.',
     viewAll: 'Ver todos no GitHub',
+    websites: 'Sites desenvolvidos',
   },
   meta: {
     readme: 'Lucas Pedrozo Soares | Desenvolvedor de Software',
@@ -118,7 +119,27 @@ export const pt: typeof en = {
     clearFilters: 'Limpar filtros',
     images: {
       open: 'Capturas de tela',
-      description: 'Capturas de tela do projeto publicado.',
+      description: 'Capturas de tela do projeto publicado e imagens do repositório.',
+      repository: 'Imagem do repositório {{index}}',
+      unavailable: 'Não foi possível carregar esta imagem.',
+    },
+    readme: {
+      open: 'Ler README',
+      description: 'README do repositório público, lido sem sair do portfólio.',
+      loading: 'Carregando README...',
+      unavailable: 'README indisponível para este projeto.',
+      openOnGitHub: 'Abrir no GitHub',
+    },
+    sites: {
+      eyebrow: 'Trabalho com clientes',
+      title: 'Sites em produção',
+      intro: 'Sites de clientes que desenvolvi ou mantenho, publicados e no ar.',
+      count: '{{count}} sites',
+      open: 'Ver os {{count}} sites no ar',
+      kinds: {
+        institutional: 'Site institucional',
+        landing: 'Landing page',
+      },
     },
     statuses: {
       published: 'Publicado',
@@ -161,6 +182,7 @@ export const pt: typeof en = {
           'Construo layouts responsivos com Elementor Pro, BeTheme e BeBuilder, e cuido de migrações, DNS, SSL, plugins, formulários, performance, segurança e atendimento direto ao cliente.',
         stack: ['WordPress', 'Elementor Pro', 'BeTheme', 'BeBuilder', 'PHP'],
         highlights: ['Layouts responsivos', 'Migrações', 'DNS e SSL', 'Atendimento ao cliente'],
+        showsSites: true,
       },
       {
         name: 'Portfolio.2026',

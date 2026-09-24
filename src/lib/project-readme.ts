@@ -13,15 +13,6 @@ export type GitHubRepositoryInfo = {
   repo: string
 }
 
-type GitHubRepositoryApiResponse = {
-  default_branch?: string
-}
-
-type GitHubReadmeApiResponse = {
-  content?: string
-  encoding?: string
-}
-
 type ProjectReadmeField =
   | 'category'
   | 'summary'
@@ -42,7 +33,6 @@ const fieldLabels = {
 } satisfies Record<ProjectReadmeField, string[]>
 
 const knownFieldLabels = new Set(Object.values(fieldLabels).flat())
-const requestTimeoutMs = 8000
 
 export function getGitHubRepositoryInfo(repositoryUrl?: string) {
   if (!repositoryUrl) {
@@ -63,13 +53,6 @@ export function getGitHubRepositoryInfo(repositoryUrl?: string) {
   } satisfies GitHubRepositoryInfo
 }
 
-export function getReadmeUrl(
-  repository: GitHubRepositoryInfo,
-  branch = 'main',
-) {
-  return `https://raw.githubusercontent.com/${repository.owner}/${repository.repo}/${branch}/README.md`
-}
-
 export function getRawRepositoryAssetUrl(
   repository: GitHubRepositoryInfo,
   assetPath: string,
@@ -86,121 +69,6 @@ export function getRawRepositoryAssetUrl(
     .join('/')
 
   return `https://cdn.jsdelivr.net/gh/${repository.owner}/${repository.repo}@${branch}/${normalizedPath}`
-}
-
-export async function fetchGitHubReadme(repository: GitHubRepositoryInfo) {
-  const defaultBranch = await fetchDefaultBranch(repository)
-  const branches = [defaultBranch, 'main', 'master'].filter(
-    (branch, index, branches) => branch && branches.indexOf(branch) === index,
-  ) as string[]
-
-  for (const branch of branches) {
-    const apiReadme = await fetchReadmeFromApi(repository, branch)
-
-    if (apiReadme) {
-      return { branch, markdown: apiReadme }
-    }
-
-    const rawReadme = await fetchRawReadme(repository, branch)
-
-    if (rawReadme) {
-      return { branch, markdown: rawReadme }
-    }
-  }
-
-  throw new Error('README.md not found')
-}
-
-async function fetchDefaultBranch(repository: GitHubRepositoryInfo) {
-  try {
-    const response = await fetchWithTimeout(
-      `https://api.github.com/repos/${repository.owner}/${repository.repo}`,
-      { cache: 'no-store' },
-    )
-
-    if (!response.ok) {
-      return undefined
-    }
-
-    const data = (await response.json()) as GitHubRepositoryApiResponse
-
-    return data.default_branch
-  } catch {
-    return undefined
-  }
-}
-
-async function fetchRawReadme(
-  repository: GitHubRepositoryInfo,
-  branch: string,
-) {
-  try {
-    const response = await fetchWithTimeout(getReadmeUrl(repository, branch), {
-      cache: 'no-store',
-    })
-
-    return response.ok ? response.text() : undefined
-  } catch {
-    return undefined
-  }
-}
-
-async function fetchReadmeFromApi(
-  repository: GitHubRepositoryInfo,
-  branch: string,
-) {
-  try {
-    const response = await fetchWithTimeout(
-      `https://api.github.com/repos/${repository.owner}/${repository.repo}/readme?ref=${branch}`,
-      {
-        cache: 'no-store',
-        headers: {
-          Accept: 'application/vnd.github+json',
-        },
-      },
-    )
-
-    if (!response.ok) {
-      return undefined
-    }
-
-    const data = (await response.json()) as GitHubReadmeApiResponse
-
-    if (data.encoding !== 'base64' || !data.content) {
-      return undefined
-    }
-
-    return decodeBase64(data.content)
-  } catch {
-    return undefined
-  }
-}
-
-async function fetchWithTimeout(
-  input: RequestInfo | URL,
-  init: RequestInit = {},
-) {
-  const controller = new AbortController()
-  const timeout = globalThis.setTimeout(
-    () => controller.abort(),
-    requestTimeoutMs,
-  )
-
-  try {
-    return await fetch(input, {
-      ...init,
-      signal: controller.signal,
-    })
-  } finally {
-    globalThis.clearTimeout(timeout)
-  }
-}
-
-function decodeBase64(value: string) {
-  const binary = atob(value.replace(/\s/g, ''))
-  const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0))
-
-  return new TextDecoder().decode(bytes)
 }
 
 export function parseProjectReadmeHook(markdown: string): ProjectReadmeHook | null {

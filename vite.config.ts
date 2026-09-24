@@ -4,6 +4,9 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
+import { en } from './src/locales/en.ts'
+import { githubReadmes } from './vite-plugins/github-readmes.ts'
+
 const siteUrl = 'https://lucas.pedrozo.dev.br'
 const homeTitle = 'Lucas Pedrozo Soares | Desenvolvedor de Software'
 
@@ -66,7 +69,16 @@ function routePages(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), routePages()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    githubReadmes(
+      en.projects.items
+        .map((project) => ('repository' in project ? project.repository : undefined))
+        .filter((url): url is string => Boolean(url)),
+    ),
+    routePages(),
+  ],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
