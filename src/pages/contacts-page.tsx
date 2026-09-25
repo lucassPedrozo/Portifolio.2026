@@ -1,79 +1,34 @@
 import {
+  ArrowUpRightIcon,
   AtSignIcon,
   ClipboardListIcon,
   ClockIcon,
   FileJsonIcon,
   MailIcon,
   MapPinIcon,
-  PhoneIcon,
   SendIcon,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { FaLinkedin } from 'react-icons/fa6'
-import { SiGithub } from 'react-icons/si'
+import { SiGithub, SiWhatsapp } from 'react-icons/si'
 
+import { CopyButton } from '@/components/copy-button'
 import { CardTitle, IconTile } from '@/components/icon-tile'
 import { PageContainer } from '@/components/page-container'
 import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
+import { emailHref, getWhatsAppUrl, site } from '@/config/site'
 import type { IconComponent } from '@/lib/tech-icons'
 import { stagger } from '@/lib/utils'
 
-const baseContacts = {
-  name: 'Lucas Pedrozo Soares',
-  location: 'Joinville, SC',
-  phone: '(47) 99155-6898',
-  email: 'lucas.pedr.soares@gmail.com',
-  preferredContact: 'email',
-  links: [
-    {
-      label: 'LinkedIn',
-      value: 'linkedin.com/in/lucaspedrozo',
-      href: 'https://www.linkedin.com/in/lucaspedrozo/',
-    },
-    {
-      label: 'GitHub',
-      value: 'github.com/lucassPedrozo',
-      href: 'https://github.com/lucassPedrozo',
-    },
-  ],
-}
-
 type ContactMethod = {
+  id: string
   label: string
-  labelKey?: string
   value: string
   href: string
   icon: IconComponent
+  copyValue?: string
 }
-
-const contactMethods: ContactMethod[] = [
-  {
-    label: 'Email',
-    value: baseContacts.email,
-    href: `mailto:${baseContacts.email}`,
-    icon: MailIcon,
-  },
-  {
-    label: 'Phone',
-    labelKey: 'contacts.phone',
-    value: baseContacts.phone,
-    href: 'tel:+5547991556898',
-    icon: PhoneIcon,
-  },
-  {
-    label: 'LinkedIn',
-    value: baseContacts.links[0].value,
-    href: baseContacts.links[0].href,
-    icon: FaLinkedin,
-  },
-  {
-    label: 'GitHub',
-    value: baseContacts.links[1].value,
-    href: baseContacts.links[1].href,
-    icon: SiGithub,
-  },
-]
 
 // Highlights object keys like an editor would; the rest of the line stays as is.
 function JsonLine({ line }: { line: string }) {
@@ -96,22 +51,51 @@ function JsonLine({ line }: { line: string }) {
 
 export function ContactsPage() {
   const { t } = useTranslation()
-  const contacts = {
-    ...baseContacts,
-    role: t('contacts.role'),
-    availability: t('contacts.availability'),
-    responseTime: t('contacts.responseTime'),
-  }
+  const whatsappUrl = getWhatsAppUrl(t('contacts.whatsappMessage'))
+  const contactMethods: ContactMethod[] = [
+    {
+      id: 'email',
+      label: 'E-mail',
+      value: site.email,
+      href: emailHref,
+      icon: MailIcon,
+      copyValue: site.email,
+    },
+    {
+      id: 'whatsapp',
+      label: t('contacts.whatsapp'),
+      value: site.phone.display,
+      href: whatsappUrl,
+      icon: SiWhatsapp,
+    },
+    {
+      id: 'linkedin',
+      label: 'LinkedIn',
+      value: site.linkedin.label,
+      href: site.linkedin.url,
+      icon: FaLinkedin,
+    },
+    {
+      id: 'github',
+      label: 'GitHub',
+      value: site.github.label,
+      href: site.github.url,
+      icon: SiGithub,
+    },
+  ]
   const jsonDocument = {
-    name: contacts.name,
-    role: contacts.role,
-    location: contacts.location,
-    phone: contacts.phone,
-    email: contacts.email,
-    preferredContact: contacts.preferredContact,
-    availability: contacts.availability,
-    links: contacts.links.map(({ label, value }) => ({ label, url: value })),
-    responseTime: contacts.responseTime,
+    name: site.name,
+    role: t('contacts.role'),
+    location: site.location,
+    phone: site.phone.display,
+    email: site.email,
+    preferredContact: 'email',
+    availability: t('contacts.availability'),
+    links: [
+      { label: 'LinkedIn', url: site.linkedin.label },
+      { label: 'GitHub', url: site.github.label },
+    ],
+    responseTime: t('contacts.responseTime'),
   }
   const jsonLines = JSON.stringify(jsonDocument, null, 2).split('\n')
 
@@ -132,7 +116,7 @@ export function ContactsPage() {
                 <IconTile icon={ClockIcon} size="sm" />
                 {t('contacts.response')}
               </span>
-              <span className="font-medium">{contacts.responseTime}</span>
+              <span className="font-medium">{t('contacts.responseTime')}</span>
             </div>
           </div>
         }
@@ -144,9 +128,9 @@ export function ContactsPage() {
       />
 
       <section className="px-6 py-8 md:px-10 lg:px-12">
-        <PageContainer className="grid gap-6 @5xl/main:grid-cols-[minmax(0,1fr)_360px]">
+        <PageContainer className="grid grid-cols-1 gap-6 @5xl/main:grid-cols-[minmax(0,1fr)_360px]">
           <section
-            className="animate-rise-in self-start overflow-hidden rounded-lg border bg-card text-card-foreground"
+            className="animate-rise-in min-w-0 self-start overflow-hidden rounded-lg border bg-card text-card-foreground"
             style={stagger(4)}
           >
             <div className="flex items-center justify-between gap-4 border-b bg-muted/30 px-4 py-3">
@@ -168,7 +152,7 @@ export function ContactsPage() {
                     key={`${line}-${index}`}
                     style={stagger(index)}
                   >
-                    <span className="pr-4 text-muted-foreground/60 select-none">
+                    <span aria-hidden="true" className="pr-4 text-muted-foreground select-none">
                       {String(index + 1).padStart(2, '0')}
                     </span>
                     <JsonLine line={line} />
@@ -178,28 +162,48 @@ export function ContactsPage() {
             </pre>
           </section>
 
-          <aside className="grid content-start gap-4">
+          <aside className="grid min-w-0 grid-cols-1 content-start gap-4">
             <section className="animate-rise-in rounded-lg border bg-card p-5" style={stagger(5)}>
               <CardTitle icon={AtSignIcon}>{t('contacts.channels')}</CardTitle>
-              <div className="mt-4 grid gap-3">
-                {contactMethods.map((method) => (
-                  <a
-                    key={method.label}
-                    className="card-hover flex items-center gap-3 rounded-md border p-3 text-sm hover:bg-muted/40"
-                    href={method.href}
-                    rel={method.href.startsWith('http') ? 'noreferrer' : undefined}
-                    target={method.href.startsWith('http') ? '_blank' : undefined}
-                  >
-                    <IconTile icon={method.icon} />
-                    <span className="min-w-0">
-                      <span className="block font-medium">
-                        {method.labelKey ? t(method.labelKey) : method.label}
-                      </span>
-                      <span className="block truncate text-muted-foreground">{method.value}</span>
-                    </span>
-                  </a>
-                ))}
-              </div>
+              <ul className="mt-4 grid grid-cols-1 gap-3">
+                {contactMethods.map((method) => {
+                  const isExternal = method.href.startsWith('http')
+
+                  return (
+                    <li
+                      key={method.id}
+                      className="card-hover flex items-center gap-1 rounded-md border pr-2 hover:bg-muted/40"
+                    >
+                      <a
+                        className="flex min-w-0 flex-1 items-center gap-3 p-3 text-sm"
+                        href={method.href}
+                        rel={isExternal ? 'noreferrer' : undefined}
+                        target={isExternal ? '_blank' : undefined}
+                      >
+                        <IconTile icon={method.icon} />
+                        <span className="min-w-0">
+                          <span className="block font-medium">{method.label}</span>
+                          <span className="block truncate text-muted-foreground">
+                            {method.value}
+                          </span>
+                        </span>
+                      </a>
+                      {method.copyValue ? (
+                        <CopyButton
+                          label={t('contacts.copyEmail')}
+                          successMessage={t('contacts.emailCopied')}
+                          value={method.copyValue}
+                        />
+                      ) : (
+                        <ArrowUpRightIcon
+                          aria-hidden="true"
+                          className="mr-1.5 size-4 shrink-0 text-muted-foreground"
+                        />
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
             </section>
 
             <section className="animate-rise-in rounded-lg border bg-card p-5" style={stagger(6)}>
@@ -207,17 +211,25 @@ export function ContactsPage() {
               <p className="mt-3 text-sm leading-6 text-muted-foreground">
                 {t('contacts.briefingText')}
               </p>
-              <Button asChild className="mt-4 w-full" size="sm" variant="secondary">
-                <a href={`mailto:${contacts.email}`}>
-                  <MailIcon className="size-4" />
-                  {t('contacts.sendEmail')}
-                </a>
-              </Button>
+              <div className="mt-4 grid gap-2 @sm/main:grid-cols-2">
+                <Button asChild size="sm" variant="secondary">
+                  <a href={emailHref}>
+                    <MailIcon className="size-4" />
+                    {t('contacts.sendEmail')}
+                  </a>
+                </Button>
+                <Button asChild size="sm" variant="outline">
+                  <a href={whatsappUrl} rel="noreferrer" target="_blank">
+                    <SiWhatsapp className="size-4" />
+                    {t('contacts.whatsapp')}
+                  </a>
+                </Button>
+              </div>
             </section>
 
             <section className="animate-rise-in rounded-lg border bg-card p-5" style={stagger(7)}>
               <CardTitle icon={MapPinIcon}>{t('contacts.location')}</CardTitle>
-              <p className="mt-3 text-sm text-muted-foreground">{contacts.location}</p>
+              <p className="mt-3 text-sm text-muted-foreground">{site.location}</p>
             </section>
           </aside>
         </PageContainer>

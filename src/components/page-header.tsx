@@ -56,16 +56,10 @@ export function PageHeader({
           )}
         >
           <div className="space-y-3">
-            <h1
-              className="animate-rise-in max-w-3xl text-4xl font-semibold tracking-normal text-balance text-foreground @3xl/main:text-5xl"
-              style={stagger(1)}
-            >
+            <h1 className="animate-rise-in-visible max-w-3xl text-4xl font-semibold tracking-normal text-balance text-foreground @3xl/main:text-5xl">
               {title}
             </h1>
-            <p
-              className="animate-rise-in max-w-3xl text-lg leading-8 text-muted-foreground"
-              style={stagger(2)}
-            >
+            <p className="animate-rise-in-visible max-w-3xl text-lg leading-8 text-muted-foreground">
               {intro}
             </p>
             {actions ? (

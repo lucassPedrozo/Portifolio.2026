@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import {
   BadgeCheckIcon,
   BriefcaseBusinessIcon,
@@ -29,39 +29,20 @@ import { IconTile } from '@/components/icon-tile'
 import { PageContainer } from '@/components/page-container'
 import { PageHeader } from '@/components/page-header'
 import { Tag } from '@/components/tag'
+import { useEnumParam, useQueryParam, useRevealFilteredResults } from '@/lib/router'
 import { getTechIcon, type IconComponent } from '@/lib/tech-icons'
 import { stagger } from '@/lib/utils'
+import {
+  stackLevels,
+  stacks as stackData,
+  type StackCategory,
+  type StackData,
+  type StackLevel,
+} from '@/content/stacks'
 
-type StackLevel = 'advanced' | 'intermediate' | 'exploratory'
-type StackCategory =
-  | 'erpBackend'
-  | 'database'
-  | 'webDevelopment'
-  | 'backend'
-  | 'frontend'
-  | 'integrations'
-  | 'fundamentals'
-  | 'tools'
-  | 'engineering'
-type StackType =
-  | 'language'
-  | 'data'
-  | 'cms'
-  | 'builders'
-  | 'quality'
-  | 'library'
-  | 'runtime'
-  | 'integration'
-  | 'framework'
-  | 'languages'
-  | 'versioning'
-  | 'technicalProjects'
-
-type Stack = {
+// Text stored in the locale files under stacks.items.<id>.
+type StackText = {
   name: string
-  category: StackCategory
-  level: StackLevel
-  type: StackType
   years: string
   experience: string
   reason: string
@@ -69,7 +50,9 @@ type Stack = {
   tags: string[]
 }
 
-const levelIds: StackLevel[] = ['advanced', 'intermediate', 'exploratory']
+type Stack = StackData & StackText
+
+const categoryIds = Array.from(new Set(stackData.map((stack) => stack.category)))
 
 const levelIcons: Record<StackLevel, IconComponent> = {
   advanced: SignalHighIcon,
@@ -91,11 +74,29 @@ const categoryIcons: Record<StackCategory, IconComponent> = {
 
 export function StacksPage() {
   const { t } = useTranslation()
-  const [query, setQuery] = useState('')
-  const [activeCategory, setActiveCategory] = useState<StackCategory | 'all'>('all')
-  const [activeLevel, setActiveLevel] = useState<StackLevel | 'all'>('all')
-  const stacks = t('stacks.items', { returnObjects: true }) as Stack[]
-  const categoryIds = Array.from(new Set(stacks.map((stack) => stack.category)))
+  // Filters live in the URL (?q=&category=&level=), so a filtered view can be shared.
+  const [query, setQuery] = useQueryParam('q')
+  const [activeCategory, setActiveCategory] = useEnumParam<StackCategory | 'all'>(
+    'category',
+    ['all', ...categoryIds],
+    'all',
+  )
+  const [activeLevel, setActiveLevel] = useEnumParam<StackLevel | 'all'>(
+    'level',
+    ['all', ...stackLevels],
+    'all',
+  )
+
+  useRevealFilteredResults()
+
+  const stacks = useMemo(
+    () =>
+      stackData.map((data: StackData): Stack => ({
+        ...data,
+        ...(t(`stacks.items.${data.id}`, { returnObjects: true }) as StackText),
+      })),
+    [t],
+  )
 
   const filteredStacks = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase()
@@ -155,13 +156,13 @@ export function StacksPage() {
           onChange={setActiveLevel}
           options={[
             { id: 'all' as const, label: t('stacks.allLevels') },
-            ...levelIds.map((id) => ({ id, label: t(`stacks.levels.${id}`) })),
+            ...stackLevels.map((id) => ({ id, label: t(`stacks.levels.${id}`) })),
           ]}
           value={activeLevel}
         />
       </FilterBar>
 
-      <section className="px-6 py-8 md:px-10 lg:px-12">
+      <section className="px-6 py-8 md:px-10 lg:px-12" data-filter-results>
         {/* Remount on filter change so the visible cards replay their entrance. */}
         <PageContainer
           key={`${activeCategory}-${activeLevel}`}
@@ -172,8 +173,9 @@ export function StacksPage() {
 
             return (
               <article
-                key={stack.name}
-                className="animate-rise-in card-hover flex flex-col rounded-lg border bg-card p-5 text-card-foreground"
+                key={stack.id}
+                id={stack.id}
+                className="animate-rise-in card-hover flex scroll-mt-40 flex-col rounded-lg border bg-card p-5 text-card-foreground"
                 style={stagger(index + 2)}
               >
                 <div className="flex items-center justify-between gap-4">

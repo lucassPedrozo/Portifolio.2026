@@ -22,11 +22,14 @@ import { useTranslation } from 'react-i18next'
 import { FaLinkedin } from 'react-icons/fa6'
 import { SiDassaultsystemes, SiGithub, SiWordpress } from 'react-icons/si'
 
+import { CopyButton } from '@/components/copy-button'
 import { CardTitle, IconTile, SectionHeading } from '@/components/icon-tile'
 import { PageContainer } from '@/components/page-container'
 import { MetaItem, PageHeader } from '@/components/page-header'
 import { Tag } from '@/components/tag'
 import { Button } from '@/components/ui/button'
+import { emailHref, site } from '@/config/site'
+import { isLanguage } from '@/lib/routes'
 import { getTechIcon } from '@/lib/tech-icons'
 import { stagger } from '@/lib/utils'
 
@@ -46,21 +49,9 @@ const skills = [
 ]
 
 const contactLinks = [
-  {
-    icon: MailIcon,
-    label: 'lucas.pedr.soares@gmail.com',
-    href: 'mailto:lucas.pedr.soares@gmail.com',
-  },
-  {
-    icon: FaLinkedin,
-    label: 'linkedin.com/in/lucaspedrozo',
-    href: 'https://www.linkedin.com/in/lucaspedrozo/',
-  },
-  {
-    icon: SiGithub,
-    label: 'github.com/lucassPedrozo',
-    href: 'https://github.com/lucassPedrozo',
-  },
+  { icon: MailIcon, label: site.email, href: emailHref, copy: true },
+  { icon: FaLinkedin, label: site.linkedin.label, href: site.linkedin.url, copy: false },
+  { icon: SiGithub, label: site.github.label, href: site.github.url, copy: false },
 ]
 
 // One icon per highlight, in the order they appear in the locale files.
@@ -77,7 +68,8 @@ type Experience = {
 }
 
 export function ReadmePage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const lang = isLanguage(i18n.resolvedLanguage) ? i18n.resolvedLanguage : 'pt'
   const highlights = t('readme.highlights', { returnObjects: true }) as string[]
   const experiences = t('readme.experiences', {
     returnObjects: true,
@@ -98,13 +90,13 @@ export function ReadmePage() {
         actions={
           <>
             <Button asChild>
-              <a download href={t('readme.cvFile')}>
+              <a download href={site.cv[lang]}>
                 <DownloadIcon />
                 {t('readme.downloadCv')}
               </a>
             </Button>
             <Button asChild variant="outline">
-              <a href="mailto:lucas.pedr.soares@gmail.com">
+              <a href={emailHref}>
                 <MailIcon />
                 {t('readme.getInTouch')}
               </a>
@@ -115,12 +107,16 @@ export function ReadmePage() {
         intro={t('readme.hero')}
         meta={
           <>
-            <MetaItem icon={MapPinIcon}>Joinville, SC</MetaItem>
+            <span className="inline-flex items-center gap-2 font-medium text-emerald-700 dark:text-emerald-400">
+              <span aria-hidden="true" className="size-2 rounded-full bg-emerald-500" />
+              {t('readme.available')}
+            </span>
+            <MetaItem icon={MapPinIcon}>{site.location}</MetaItem>
             <MetaItem icon={BriefcaseBusinessIcon}>Software · WordPress · ERP</MetaItem>
           </>
         }
         path="about/README.md"
-        title="Lucas Pedrozo Soares"
+        title={site.name}
       >
         <div className="grid gap-3 @3xl/main:grid-cols-3">
           {highlights.map((item, index) => (
@@ -201,17 +197,26 @@ export function ReadmePage() {
             <section className="animate-rise-in rounded-lg border bg-card p-5" style={stagger(7)}>
               <CardTitle icon={AtSignIcon}>{t('readme.contactTitle')}</CardTitle>
               <div className="mt-4 space-y-3 text-sm text-muted-foreground">
-                {contactLinks.map(({ icon: Icon, label, href }) => (
-                  <a
-                    key={href}
-                    className="flex min-w-0 items-center gap-2 transition-colors hover:text-foreground"
-                    href={href}
-                    rel={href.startsWith('http') ? 'noreferrer' : undefined}
-                    target={href.startsWith('http') ? '_blank' : undefined}
-                  >
-                    <Icon className="size-4 shrink-0" />
-                    <span className="truncate">{label}</span>
-                  </a>
+                {contactLinks.map(({ icon: Icon, label, href, copy }) => (
+                  <div key={href} className="flex min-w-0 items-center gap-1">
+                    <a
+                      className="flex min-w-0 flex-1 items-center gap-2 transition-colors hover:text-foreground"
+                      href={href}
+                      rel={href.startsWith('http') ? 'noreferrer' : undefined}
+                      target={href.startsWith('http') ? '_blank' : undefined}
+                    >
+                      <Icon className="size-4 shrink-0" />
+                      <span className="truncate">{label}</span>
+                    </a>
+                    {copy ? (
+                      <CopyButton
+                        className="-my-1.5"
+                        label={t('contacts.copyEmail')}
+                        successMessage={t('contacts.emailCopied')}
+                        value={site.email}
+                      />
+                    ) : null}
+                  </div>
                 ))}
               </div>
             </section>

@@ -26,6 +26,7 @@ import { useTranslation } from 'react-i18next'
 import { SiGithub, SiWordpress } from 'react-icons/si'
 import readmes from 'virtual:github-readmes'
 
+import { CopyButton } from '@/components/copy-button'
 import { EmptyState } from '@/components/empty-state'
 import { FilterBar, FilterGroup } from '@/components/filter-bar'
 import { IconTile, SectionHeading } from '@/components/icon-tile'
@@ -49,42 +50,49 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  projects as projectData,
+  projectStatuses,
+  type ProjectCategory,
+  type ProjectData,
+  type ProjectStatus,
+} from '@/content/projects'
+import { site } from '@/config/site'
 import { developedSites, getSiteUrl } from '@/content/sites'
 import { getGitHubRepositoryInfo, getRawRepositoryAssetUrl } from '@/lib/project-readme'
+import { useEnumParam, useQueryParam, useRevealFilteredResults } from '@/lib/router'
+import { getPagePath, isLanguage } from '@/lib/routes'
 import { getTechIcon, type IconComponent } from '@/lib/tech-icons'
 import { cn, stagger } from '@/lib/utils'
-
-type ProjectStatus = 'published' | 'evolving' | 'study' | 'private'
-type ProjectCategory = 'portfolio' | 'erp' | 'wordpress' | 'webApp' | 'study'
 
 type ProjectImage = {
   src: string
   caption: string
 }
 
-type Project = {
+// Text stored in the locale files under projects.items.<id>.
+type ProjectText = {
   name: string
-  category: ProjectCategory
-  status: ProjectStatus
   year: string
   summary: string
   problem: string
   result: string
   stack: string[]
   highlights: string[]
-  repository?: string
-  preview?: string
-  images?: ProjectImage[]
-  showsSites?: boolean
+  images?: Record<string, string>
 }
+
+type Project = Omit<ProjectData, 'images'> &
+  Omit<ProjectText, 'images'> & {
+    images: ProjectImage[]
+  }
+
+const categoryIds = Array.from(new Set(projectData.map((project) => project.category)))
 
 type ProjectView = Project & {
   categoryLabel: string
-  images: ProjectImage[]
   readmeBranch?: string
 }
-
-const statusIds: ProjectStatus[] = ['published', 'evolving', 'study', 'private']
 
 const categoryIcons: Record<ProjectCategory, IconComponent> = {
   portfolio: LayoutTemplateIcon,
@@ -154,7 +162,7 @@ function withReadmeHook(
     result: (useHookText && hook?.result) || project.result,
     highlights: useHookText && hook?.highlights.length ? hook.highlights : project.highlights,
     stack: useHookText && hook?.stacks.length ? hook.stacks : project.stack,
-    images: [...(project.images ?? []), ...repositoryImages],
+    images: [...project.images, ...repositoryImages],
     readmeBranch: readme?.branch,
   }
 }
@@ -231,9 +239,9 @@ function DevelopedSitesSection({ query }: { query: string }) {
   const { t } = useTranslation()
   const normalizedQuery = query.trim().toLowerCase()
   const sites = developedSites.filter(
-    (site) =>
+    (item) =>
       normalizedQuery.length === 0 ||
-      [site.domain, t(`projects.sites.kinds.${site.kind}`)]
+      [item.domain, t(`projects.sites.kinds.${item.kind}`)]
         .join(' ')
         .toLowerCase()
         .includes(normalizedQuery),
@@ -244,7 +252,11 @@ function DevelopedSitesSection({ query }: { query: string }) {
   }
 
   return (
-    <section className="scroll-mt-40 border-t px-6 py-8 md:px-10 lg:px-12" id="sites">
+    <section
+      className="scroll-mt-40 border-t px-6 py-8 md:px-10 lg:px-12"
+      data-filter-results
+      id="sites"
+    >
       <PageContainer className="flex flex-col gap-5">
         <div className="flex flex-col gap-2 @2xl/main:flex-row @2xl/main:items-end @2xl/main:justify-between">
           <SectionHeading
@@ -258,19 +270,19 @@ function DevelopedSitesSection({ query }: { query: string }) {
         </div>
         <p className="max-w-3xl text-muted-foreground">{t('projects.sites.intro')}</p>
         <ul className="grid gap-3 @2xl/main:grid-cols-2 @5xl/main:grid-cols-3">
-          {sites.map((site) => (
-            <li key={site.domain}>
+          {sites.map((item) => (
+            <li key={item.domain}>
               <a
                 className="card-hover flex items-center gap-3 rounded-lg border bg-card p-3 text-sm hover:bg-muted/40"
-                href={getSiteUrl(site)}
+                href={getSiteUrl(item)}
                 rel="noreferrer"
                 target="_blank"
               >
                 <IconTile icon={GlobeIcon} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium">{site.domain}</span>
+                  <span className="block truncate font-medium">{item.domain}</span>
                   <span className="block text-muted-foreground">
-                    {t(`projects.sites.kinds.${site.kind}`)}
+                    {t(`projects.sites.kinds.${item.kind}`)}
                   </span>
                 </span>
                 <ArrowUpRightIcon className="size-4 shrink-0 text-muted-foreground" />
@@ -285,20 +297,44 @@ function DevelopedSitesSection({ query }: { query: string }) {
 
 export function ProjectsPage() {
   const { t, i18n } = useTranslation()
-  const [query, setQuery] = useState('')
-  const [activeCategory, setActiveCategory] = useState<ProjectCategory | 'all'>('all')
-  const [activeStatus, setActiveStatus] = useState<ProjectStatus | 'all'>('all')
+  // Filters live in the URL (?q=&category=&status=), so a filtered view can be shared.
+  const [query, setQuery] = useQueryParam('q')
+  const [activeCategory, setActiveCategory] = useEnumParam<ProjectCategory | 'all'>(
+    'category',
+    ['all', ...categoryIds],
+    'all',
+  )
+  const [activeStatus, setActiveStatus] = useEnumParam<ProjectStatus | 'all'>(
+    'status',
+    ['all', ...projectStatuses],
+    'all',
+  )
   const language = i18n.resolvedLanguage
+  const lang = isLanguage(language) ? language : 'pt'
+
+  useRevealFilteredResults()
   const projects = useMemo(
     () =>
-      (t('projects.items', { returnObjects: true }) as Project[]).map((project) =>
-        withReadmeHook(project, language, t(`projects.categories.${project.category}`), (index) =>
-          t('projects.images.repository', { index }),
-        ),
-      ),
+      projectData.map((data: ProjectData) => {
+        const text = t(`projects.items.${data.id}`, { returnObjects: true }) as ProjectText
+        const project: Project = {
+          ...data,
+          ...text,
+          images: (data.images ?? []).map((image) => ({
+            src: image.src,
+            caption: text.images?.[image.id] ?? '',
+          })),
+        }
+
+        return withReadmeHook(
+          project,
+          language,
+          t(`projects.categories.${data.category}`),
+          (index) => t('projects.images.repository', { index }),
+        )
+      }),
     [language, t],
   )
-  const categoryIds = Array.from(new Set(projects.map((project) => project.category)))
   const stats = [
     { icon: FolderKanbanIcon, value: projects.length, label: t('projects.stats.items') },
     {
@@ -387,13 +423,13 @@ export function ProjectsPage() {
           onChange={setActiveStatus}
           options={[
             { id: 'all' as const, label: t('projects.all') },
-            ...statusIds.map((id) => ({ id, label: t(`projects.statuses.${id}`) })),
+            ...projectStatuses.map((id) => ({ id, label: t(`projects.statuses.${id}`) })),
           ]}
           value={activeStatus}
         />
       </FilterBar>
 
-      <section className="px-6 py-8 md:px-10 lg:px-12">
+      <section className="px-6 py-8 md:px-10 lg:px-12" data-filter-results>
         {/* Remount on filter change so the visible cards replay their entrance. */}
         <PageContainer
           key={`${activeCategory}-${activeStatus}`}
@@ -405,8 +441,9 @@ export function ProjectsPage() {
 
             return (
               <article
-                key={project.name}
-                className="animate-rise-in card-hover @container flex flex-col rounded-lg border bg-card p-5 text-card-foreground"
+                key={project.id}
+                id={project.id}
+                className="animate-rise-in card-hover @container flex scroll-mt-40 flex-col rounded-lg border bg-card p-5 text-card-foreground"
                 style={stagger(index + 2)}
               >
                 <div className="flex items-center justify-between gap-4">
@@ -516,6 +553,12 @@ export function ProjectsPage() {
                     />
                   ) : null}
                   {project.images.length ? <ProjectImagesDialog project={project} /> : null}
+                  <CopyButton
+                    className="ml-auto"
+                    label={t('projects.copyLink')}
+                    successMessage={t('projects.linkCopied')}
+                    value={`${site.url}${getPagePath('projects', lang)}#${project.id}`}
+                  />
                 </div>
               </article>
             )

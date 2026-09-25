@@ -1,45 +1,24 @@
 import { MoonIcon, SunIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { toggleTheme, useTheme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 
-const storageKey = 'portfolio-theme'
-
-function getInitialTheme() {
-  if (typeof window === 'undefined') {
-    return false
-  }
-
-  // index.html already applied the saved (or system) theme before first paint.
-  return document.documentElement.classList.contains('dark')
-}
-
 export function ThemeToggle() {
-  const [isDark, setIsDark] = useState(getInitialTheme)
   const { t } = useTranslation()
-  const label = isDark ? t('theme.light') : t('theme.dark')
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', isDark)
-    document.documentElement.style.colorScheme = isDark ? 'dark' : 'light'
-    try {
-      window.localStorage.setItem(storageKey, isDark ? 'dark' : 'light')
-    } catch {
-      // Ignore: the choice just won't persist across visits.
-    }
-  }, [isDark])
+  const isDark = useTheme() === 'dark'
 
   return (
+    // A switch keeps a constant name ("Dark theme"); its on/off state is aria-checked.
     <button
       aria-checked={isDark}
-      aria-label={label}
+      aria-label={t('theme.label')}
       className="relative inline-flex h-8 w-16 shrink-0 items-center rounded-full border bg-muted px-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-      onClick={() => setIsDark((currentTheme) => !currentTheme)}
+      onClick={toggleTheme}
       role="switch"
+      title={isDark ? t('theme.light') : t('theme.dark')}
       type="button"
     >
-      <span className="sr-only">{label}</span>
       <SunIcon className="absolute left-2 size-3.5" />
       <MoonIcon className="absolute right-2 size-3.5" />
       <span

@@ -1,39 +1,50 @@
 import { MailIcon, MapPinIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { FaLinkedin } from 'react-icons/fa6'
-import { SiGithub } from 'react-icons/si'
+import { SiGithub, SiWhatsapp } from 'react-icons/si'
 
-const socialLinks = [
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/lucaspedrozo/', icon: FaLinkedin },
-  { label: 'GitHub', href: 'https://github.com/lucassPedrozo', icon: SiGithub },
-]
+import { CopyButton } from '@/components/copy-button'
+import { emailHref, getWhatsAppUrl, site } from '@/config/site'
 
 export function NavUser() {
   const { t } = useTranslation()
+  const socialLinks = [
+    { label: 'LinkedIn', href: site.linkedin.url, icon: FaLinkedin },
+    { label: 'GitHub', href: site.github.url, icon: SiGithub },
+    { label: 'WhatsApp', href: getWhatsAppUrl(t('contacts.whatsappMessage')), icon: SiWhatsapp },
+  ]
 
   return (
     <div className="rounded-md border bg-sidebar-accent/50 p-3 text-sidebar-foreground">
       <div className="flex items-center gap-3">
         <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-sm font-semibold text-sidebar-primary-foreground">
-          LP
+          {site.initials}
         </div>
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium">Lucas Pedrozo Soares</p>
+          <p className="truncate text-sm font-medium">{site.name}</p>
           <p className="truncate text-xs text-sidebar-foreground/60">{t('user.role')}</p>
         </div>
       </div>
 
-      <div className="mt-3 grid gap-2 text-xs text-sidebar-foreground/70">
-        <a
-          className="flex min-w-0 items-center gap-2 hover:text-sidebar-foreground"
-          href="mailto:lucas.pedr.soares@gmail.com"
-        >
-          <MailIcon className="size-3.5 shrink-0" />
-          <span className="truncate">lucas.pedr.soares@gmail.com</span>
-        </a>
+      <div className="mt-3 grid gap-1 text-xs text-sidebar-foreground/70">
+        <div className="flex min-w-0 items-center gap-1">
+          <a
+            className="flex min-w-0 flex-1 items-center gap-2 hover:text-sidebar-foreground"
+            href={emailHref}
+          >
+            <MailIcon className="size-3.5 shrink-0" />
+            <span className="truncate">{site.email}</span>
+          </a>
+          <CopyButton
+            className="-my-1 size-6 [&_svg]:size-3.5"
+            label={t('contacts.copyEmail')}
+            successMessage={t('contacts.emailCopied')}
+            value={site.email}
+          />
+        </div>
         <span className="flex items-center gap-2">
           <MapPinIcon className="size-3.5 shrink-0" />
-          Joinville, SC
+          {site.location}
         </span>
       </div>
 

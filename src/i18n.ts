@@ -1,59 +1,23 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 
+import { htmlLang, resolvePath } from '@/lib/routes'
 import { en } from '@/locales/en'
 import { pt } from '@/locales/pt'
-
-const languageKey = 'portfolio-language'
-const supportedLanguages = ['en', 'pt'] as const
-type SupportedLanguage = (typeof supportedLanguages)[number]
-
-function isSupportedLanguage(language: unknown): language is SupportedLanguage {
-  return supportedLanguages.includes(language as SupportedLanguage)
-}
-
-function getInitialLanguage(): SupportedLanguage {
-  if (typeof window === 'undefined') {
-    return 'pt'
-  }
-
-  try {
-    const storedLanguage = window.localStorage.getItem(languageKey)
-
-    if (isSupportedLanguage(storedLanguage)) {
-      return storedLanguage
-    }
-  } catch {
-    // Storage can be blocked (private mode); fall back to the browser language.
-  }
-
-  const browserLanguages = navigator.languages?.length ? navigator.languages : [navigator.language]
-
-  for (const language of browserLanguages) {
-    const baseLanguage = language?.toLowerCase().split('-')[0]
-
-    if (isSupportedLanguage(baseLanguage)) {
-      return baseLanguage
-    }
-  }
-
-  return 'en'
-}
 
 export const resources = {
   en: { translation: en },
   pt: { translation: pt },
 }
 
-function syncDocumentLanguage(language: string) {
-  if (typeof document !== 'undefined') {
-    document.documentElement.lang = language === 'pt' ? 'pt-BR' : 'en'
-  }
-}
+// The URL decides the language (see src/lib/routes.ts). On the server each page is
+// rendered after an explicit changeLanguage(), so the default here only matters there.
+const initialLanguage =
+  typeof window === 'undefined' ? 'pt' : resolvePath(window.location.pathname).lang
 
-i18n.use(initReactI18next).init({
+void i18n.use(initReactI18next).init({
   resources,
-  lng: getInitialLanguage(),
+  lng: initialLanguage,
   fallbackLng: 'en',
   interpolation: {
     escapeValue: false,
@@ -61,15 +25,9 @@ i18n.use(initReactI18next).init({
 })
 
 i18n.on('languageChanged', (language) => {
-  try {
-    window.localStorage.setItem(languageKey, language)
-  } catch {
-    // Ignore: the choice just won't persist across visits.
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = htmlLang[language as keyof typeof htmlLang] ?? language
   }
-
-  syncDocumentLanguage(language)
 })
-
-syncDocumentLanguage(i18n.language)
 
 export default i18n

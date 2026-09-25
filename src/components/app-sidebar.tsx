@@ -1,8 +1,10 @@
-'use client'
-
 import * as React from 'react'
+import { ChevronDownIcon, FileIcon, FolderGit2Icon, GlobeIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { SiGithub } from 'react-icons/si'
 
+import { NavUser } from '@/components/nav-user'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import {
   Sidebar,
   SidebarContent,
@@ -17,81 +19,33 @@ import {
   SidebarRail,
   useSidebar,
 } from '@/components/ui/sidebar'
-import { NavUser } from '@/components/nav-user'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
-import { ChevronDownIcon, FileIcon, FolderGit2Icon, GlobeIcon } from 'lucide-react'
-import { SiGithub } from 'react-icons/si'
+import { site } from '@/config/site'
+import { projects } from '@/content/projects'
 import { developedSites, getSiteUrl } from '@/content/sites'
-import { getPathByFile, type RouteFile } from '@/lib/routes'
+import { Link } from '@/lib/router'
+import { getPagePath, pages, type Language, type PageId } from '@/lib/routes'
 import { getTechIcon } from '@/lib/tech-icons'
 import { cn } from '@/lib/utils'
 
-type Repository = {
-  name: string
-  url: string
-  language: string
-}
-
-const files: Array<{ file: RouteFile; state: string }> = [
-  { file: 'README.md', state: 'M' },
-  { file: 'projects.tsx', state: 'U' },
-  { file: 'stacks.tsx', state: 'M' },
-  { file: 'contacts.json', state: 'U' },
-]
-
-// Curated list: only repositories worth opening. Forks and tutorial repos stay off.
-const repositories: Repository[] = [
-  {
-    name: 'Portifolio.2026',
-    url: 'https://github.com/lucassPedrozo/Portifolio.2026',
-    language: 'TS',
-  },
-  {
-    name: 'joinvix-footer',
-    url: 'https://github.com/lucassPedrozo/joinvix-footer',
-    language: 'PHP',
-  },
-  {
-    name: 'Calculator',
-    url: 'https://github.com/lucassPedrozo/Calculator',
-    language: 'JS',
-  },
-  {
-    name: 'Study-of-Physics',
-    url: 'https://github.com/lucassPedrozo/Study-of-Physics',
-    language: 'JS',
-  },
-  {
-    name: 'passwordApp',
-    url: 'https://github.com/lucassPedrozo/passwordApp',
-    language: 'JS',
-  },
-]
-
-const githubProfileUrl = 'https://github.com/lucassPedrozo'
+// Repositories come from the project list, so a new public project shows up here too.
+const repositories = projects.flatMap((project) =>
+  'repository' in project
+    ? [
+        {
+          name: project.repository.split('/').pop() ?? project.repository,
+          url: project.repository,
+          language: project.language,
+        },
+      ]
+    : [],
+)
 
 type AppSidebarProps = React.ComponentProps<typeof Sidebar> & {
-  activeFile: RouteFile
-  onSelectFile: (file: RouteFile) => void
+  activePage: PageId | 'notFound'
+  lang: Language
 }
 
-function RepositoryItem({ repository }: { repository: Repository }) {
-  const LanguageIcon = getTechIcon(repository.language) ?? FolderGit2Icon
-
-  return (
-    <SidebarMenuItem>
-      <SidebarMenuButton asChild tooltip={repository.name}>
-        <a href={repository.url} rel="noreferrer" target="_blank">
-          <LanguageIcon />
-          <span>{repository.name}</span>
-        </a>
-      </SidebarMenuButton>
-      <SidebarMenuBadge>{repository.language}</SidebarMenuBadge>
-    </SidebarMenuItem>
-  )
-}
-
-export function AppSidebar({ activeFile, onSelectFile, ...props }: AppSidebarProps) {
+export function AppSidebar({ activePage, lang, ...props }: AppSidebarProps) {
   const { t } = useTranslation()
   const { isMobile, setOpenMobile } = useSidebar()
   const contentRef = React.useRef<HTMLDivElement>(null)
@@ -105,10 +59,7 @@ export function AppSidebar({ activeFile, onSelectFile, ...props }: AppSidebarPro
       return
     }
 
-    const hasHiddenContentBelow =
-      content.scrollTop + content.clientHeight < content.scrollHeight - 1
-
-    setCanScrollDown(hasHiddenContentBelow)
+    setCanScrollDown(content.scrollTop + content.clientHeight < content.scrollHeight - 1)
   }, [])
 
   React.useEffect(() => {
@@ -135,6 +86,12 @@ export function AppSidebar({ activeFile, onSelectFile, ...props }: AppSidebarPro
     }
   }, [updateCanScrollDown, t])
 
+  const closeOnMobile = () => {
+    if (isMobile) {
+      setOpenMobile(false)
+    }
+  }
+
   return (
     <Sidebar {...props}>
       <SidebarContent ref={contentRef} onScroll={updateCanScrollDown}>
@@ -142,36 +99,21 @@ export function AppSidebar({ activeFile, onSelectFile, ...props }: AppSidebarPro
           <SidebarGroupLabel>{t('sidebar.about')}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {files.map((item) => (
-                <SidebarMenuItem key={item.file}>
-                  <SidebarMenuButton asChild isActive={item.file === activeFile}>
-                    <a
-                      href={getPathByFile(item.file)}
-                      onClick={(event) => {
-                        // Let modified clicks (new tab, etc.) behave like normal links.
-                        if (
-                          event.metaKey ||
-                          event.ctrlKey ||
-                          event.shiftKey ||
-                          event.altKey ||
-                          event.button !== 0
-                        ) {
-                          return
-                        }
-
-                        event.preventDefault()
-                        onSelectFile(item.file)
-
-                        if (isMobile) {
-                          setOpenMobile(false)
-                        }
-                      }}
+              {pages.map((page) => (
+                <SidebarMenuItem key={page.id}>
+                  <SidebarMenuButton asChild isActive={page.id === activePage}>
+                    <Link
+                      aria-current={page.id === activePage ? 'page' : undefined}
+                      href={getPagePath(page.id, lang)}
+                      onClick={closeOnMobile}
                     >
                       <FileIcon />
-                      {item.file}
-                    </a>
+                      {page.file}
+                    </Link>
                   </SidebarMenuButton>
-                  <SidebarMenuBadge>{item.state}</SidebarMenuBadge>
+                  <SidebarMenuBadge className="font-normal text-sidebar-foreground/55">
+                    {t(`nav.${page.id}`)}
+                  </SidebarMenuBadge>
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
@@ -185,16 +127,31 @@ export function AppSidebar({ activeFile, onSelectFile, ...props }: AppSidebarPro
               {t('sidebar.privateNote')}
             </p>
             <SidebarMenu>
-              {repositories.map((repository) => (
-                <RepositoryItem key={repository.name} repository={repository} />
-              ))}
+              {repositories.map((repository) => {
+                const LanguageIcon =
+                  (repository.language && getTechIcon(repository.language)) || FolderGit2Icon
+
+                return (
+                  <SidebarMenuItem key={repository.url}>
+                    <SidebarMenuButton asChild tooltip={repository.name}>
+                      <a href={repository.url} rel="noreferrer" target="_blank">
+                        <LanguageIcon />
+                        <span>{repository.name}</span>
+                      </a>
+                    </SidebarMenuButton>
+                    {repository.language ? (
+                      <SidebarMenuBadge>{repository.language}</SidebarMenuBadge>
+                    ) : null}
+                  </SidebarMenuItem>
+                )
+              })}
               <SidebarMenuItem>
                 <SidebarMenuButton
                   asChild
                   className="text-sidebar-foreground/70"
                   tooltip={t('sidebar.viewAll')}
                 >
-                  <a href={githubProfileUrl} rel="noreferrer" target="_blank">
+                  <a href={site.github.url} rel="noreferrer" target="_blank">
                     <SiGithub />
                     <span>{t('sidebar.viewAll')}</span>
                   </a>
@@ -218,12 +175,12 @@ export function AppSidebar({ activeFile, onSelectFile, ...props }: AppSidebarPro
             <CollapsibleContent>
               <SidebarGroupContent>
                 <SidebarMenu>
-                  {developedSites.map((site) => (
-                    <SidebarMenuItem key={site.domain}>
-                      <SidebarMenuButton asChild tooltip={site.domain}>
-                        <a href={getSiteUrl(site)} rel="noreferrer" target="_blank">
+                  {developedSites.map((item) => (
+                    <SidebarMenuItem key={item.domain}>
+                      <SidebarMenuButton asChild tooltip={item.domain}>
+                        <a href={getSiteUrl(item)} rel="noreferrer" target="_blank">
                           <GlobeIcon />
-                          <span>{site.domain}</span>
+                          <span>{item.domain}</span>
                         </a>
                       </SidebarMenuButton>
                     </SidebarMenuItem>

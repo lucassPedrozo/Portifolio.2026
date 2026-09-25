@@ -25,3 +25,7 @@ dist-ssr
 
 # Local dev server output
 *.err
+
+# Playwright
+test-results
+playwright-report

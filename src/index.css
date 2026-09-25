@@ -63,7 +63,9 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  /* Slightly darker than shadcn's 0.556 so muted text on --muted/--accent backgrounds
+     (tags, kbd, toggles) meets WCAG AA 4.5:1. */
+  --muted-foreground: oklch(0.53 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
@@ -223,9 +225,57 @@
     animation-delay: calc(min(var(--stagger, 0), 10) * 60ms);
   }
 
+  /* For the page title and intro (the largest paint): visible from the first frame, so the
+     entrance never delays Largest Contentful Paint; only the slide remains. */
+  @keyframes rise-in-visible {
+    from {
+      transform: translateY(8px);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  .animate-rise-in-visible {
+    animation: rise-in-visible 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
   .animate-line-in {
     animation: line-in 0.35s ease-out backwards;
     animation-delay: calc(var(--stagger, 0) * 30ms + 200ms);
+  }
+
+  /* Filtered links hide the unfiltered prerendered results until the app applies the
+     filter (see index.html and useRevealFilteredResults). The animation is a fallback that
+     shows them anyway after 3s, in case JavaScript never runs. */
+  @keyframes reveal-results {
+    to {
+      display: block;
+    }
+  }
+
+  /* display:none (not visibility) so hidden results take no space: the browser cannot jump
+     to an #anchor inside them early, and nothing shifts when the filtered list appears. */
+  .filters-pending [data-filter-results] {
+    display: none;
+    animation: reveal-results 0s 3s forwards;
+    /* Not motion: keep the timeout even when reduced motion zeroes other delays. */
+    animation-delay: 3s !important;
+  }
+
+  /* Brief outline on the element an #anchor link points to (see useHashTarget). */
+  @keyframes target-highlight {
+    0%,
+    55% {
+      box-shadow: 0 0 0 2px var(--brand);
+    }
+    100% {
+      box-shadow: 0 0 0 2px transparent;
+    }
+  }
+
+  [data-highlighted='true'] {
+    animation: target-highlight 2.4s ease-out;
   }
 
   /* Subtle border emphasis only; no movement or shadow. */

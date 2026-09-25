@@ -22,6 +22,8 @@ const hooksModuleId = 'virtual:github-readmes'
 const markdownModuleId = 'virtual:github-readme-markdown'
 const resolved = (id: string) => `\0${id}`
 const requestTimeoutMs = 10_000
+// The client and SSR builds run back to back; reuse a fresh cache instead of refetching.
+const cacheMaxAgeMs = 10 * 60_000
 
 async function fetchReadme(repositoryUrl: string): Promise<ReadmeEntry | null> {
   const repository = getGitHubRepositoryInfo(repositoryUrl)
@@ -56,11 +58,17 @@ export function githubReadmes(repositoryUrls: string[]): Plugin {
   const load = () => {
     entries ??= (async () => {
       let cache: Record<string, ReadmeEntry> = {}
+      let cacheAge = Infinity
 
       try {
         cache = JSON.parse(fs.readFileSync(cacheFile, 'utf-8'))
+        cacheAge = Date.now() - fs.statSync(cacheFile).mtimeMs
       } catch {
         // No cache yet.
+      }
+
+      if (cacheAge < cacheMaxAgeMs && repositoryUrls.every((url) => cache[url])) {
+        return cache
       }
 
       const results = await Promise.all(
