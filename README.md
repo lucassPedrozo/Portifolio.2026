@@ -2,7 +2,7 @@
 
 Personal portfolio of **Lucas Pedrozo Soares**, Software Developer (ERP, WordPress, integrations, and web development).
 
-**Live:** [lucas.pedrozo.dev.br](https://lucas.pedrozo.dev.br/)
+**Live:** [lucas.pedrozo.dev.br](https://lucas.pedrozo.dev.br/) · [English](https://lucas.pedrozo.dev.br/en)
 
 ![Portfolio README page](public/screenshots/portfolio-desktop.png)
 
@@ -10,63 +10,131 @@ Personal portfolio of **Lucas Pedrozo Soares**, Software Developer (ERP, WordPre
 
 The site is laid out like a code repository: each section is a "file" in the sidebar.
 
-| File | Route | Content |
-| --- | --- | --- |
-| `README.md` | `/` | Profile, experience, education, and CV download |
-| `projects.tsx` | `/projects` | Case studies and public projects, with search and filters |
-| `stacks.tsx` | `/stacks` | Technologies, experience level, and where each one was used |
-| `contacts.json` | `/contacts` | Contact channels |
+| File            | Portuguese  | English        | Content                                                      |
+| --------------- | ----------- | -------------- | ------------------------------------------------------------ |
+| `README.md`     | `/`         | `/en`          | Profile, experience, education, and CV download              |
+| `projects.tsx`  | `/projects` | `/en/projects` | Case studies, open-source projects, and client websites      |
+| `stacks.tsx`    | `/stacks`   | `/en/stacks`   | Technologies, experience level, and where each one was used  |
+| `contacts.json` | `/contacts` | `/en/contacts` | Email, WhatsApp, LinkedIn, and GitHub                        |
 
-Features:
+### Features
 
-- English and Portuguese content, detected from the browser language
-- Light and dark theme, applied before first paint
-- Shareable URLs per page, with per-page title and link-preview metadata
-- Entrance and hover animations that respect `prefers-reduced-motion`
-- Downloadable CV in Portuguese and English
+- **Prerendered pages** in Portuguese and English, with per-page titles, descriptions, Open Graph images, `hreflang` alternates, JSON-LD, and a sitemap
+- **Command palette** (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd>): jump to pages, projects, and technologies, or switch theme/language, copy the email, and download the CV
+- **Shareable filters**: search and filters on projects and stacks live in the URL (`/projects?category=wordpress`), and every project has a direct link (`/projects#calculator`)
+- **README reader**: project READMEs are fetched from GitHub at build time and rendered in the portfolio; a `Hook para portfolio` section in a README updates that project's card (see below)
+- Language suggestion based on the browser, without automatic redirects; the visitor's choice is remembered
+- Light and dark theme that follows the system until the visitor picks one
+- Copy-to-clipboard, WhatsApp link, previous/next page navigation, back-to-top, and a themed 404 page
+- Accessibility: skip link, focus management on navigation, keyboard-friendly dialogs, and `prefers-reduced-motion` support
+- Security headers (CSP with a hashed inline script, HSTS, frame protection) and long-term caching for hashed assets
 
 ## Stack
 
-- [React 19](https://react.dev/) and [TypeScript](https://www.typescriptlang.org/)
-- [Vite](https://vite.dev/)
-- [Tailwind CSS 4](https://tailwindcss.com/) and [shadcn/ui](https://ui.shadcn.com/)
-- [i18next](https://www.i18next.com/)
-- [Oxlint](https://oxc.rs/)
+- [React 19](https://react.dev/) and [TypeScript](https://www.typescriptlang.org/), prerendered with `react-dom/static`
+- [Vite](https://vite.dev/), [Tailwind CSS 4](https://tailwindcss.com/), and [shadcn/ui](https://ui.shadcn.com/)
+- [i18next](https://www.i18next.com/), [cmdk](https://cmdk.paco.me/), [Sonner](https://sonner.emilkowal.ski/), [react-markdown](https://github.com/remarkjs/react-markdown)
+- [Playwright](https://playwright.dev/), [Oxlint](https://oxc.rs/), and [Prettier](https://prettier.io/)
+- Hosted on [Cloudflare Pages](https://pages.cloudflare.com/)
 
 ## Running locally
+
+Requires Node.js 22.18 or newer.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Other scripts:
+| Script                   | What it does                                                                      |
+| ------------------------ | --------------------------------------------------------------------------------- |
+| `npm run dev`            | Development server (client-rendered)                                              |
+| `npm run build`          | Type-check, build, and prerender every page into `dist/`                          |
+| `npm run preview`        | Serve `dist/` like Cloudflare Pages (clean URLs, 404 pages, `_headers`)           |
+| `npm run test:e2e`       | End-to-end tests against the build (uses the installed Chrome locally)            |
+| `npm run lint`           | Lint with Oxlint                                                                  |
+| `npm run format`         | Format with Prettier (`format:check` only checks)                                 |
+| `npm run assets`         | Regenerate the CV PDFs, link-preview images, and portfolio screenshots (needs Chrome) |
 
-```bash
-npm run build    # type-check and production build into dist/
-npm run preview  # serve the production build
-npm run lint     # lint with Oxlint
+## Editing content
+
+| What                                           | Where                                                                  |
+| ---------------------------------------------- | ---------------------------------------------------------------------- |
+| Name, email, phone, links, CV file names       | `src/config/site.ts`                                                   |
+| Texts (both languages)                         | `src/locales/pt.ts` and `src/locales/en.ts`                            |
+| Projects: category, status, links, screenshots | `src/content/projects.ts` (texts in `projects.items.<id>` in the locales) |
+| Stacks: category, level, type                  | `src/content/stacks.ts` (texts in `stacks.items.<id>` in the locales)  |
+| Client websites                                | `src/content/sites.ts`                                                 |
+| Technology logos                               | `src/lib/tech-icons.ts`                                                |
+
+`pt.ts` is typed against `en.ts`, so a text missing in one language fails the build. After changing profile data, run `npm run assets` to refresh the CV and preview images.
+
+### Updating a project from its repository
+
+Add this section to a project's `README.md` on GitHub; the next deploy picks it up:
+
+```markdown
+## Hook para portfolio
+
+**Categoria do projeto:** Aplicação web
+
+**Breve descrição:** One or two sentences.
+
+**Contexto:** Why the project exists.
+
+**Resultado:** What it does or achieved.
+
+**Destaques:**
+
+- Highlight one
+- Highlight two
+
+**Stacks:**
+
+- JavaScript
+- HTML5
+
+**Imagens:**
+
+- `assets/project_images/img1.jpg`
 ```
+
+Hook texts are Portuguese, so they replace the Portuguese copy only; images appear in both languages.
 
 ## Project structure
 
 ```text
 src/
-  App.tsx            layout, header, and page switching
-  components/        sidebar, toggles, dialogs, and shadcn/ui components
-  lib/routes.ts      URL <-> page mapping
-  locales/           en.ts and pt.ts: all site content
-  pages/             README, projects, stacks, and contacts pages
-public/
-  cv/                CV PDFs
-  screenshots/       project screenshots
+  App.tsx              shell: sidebar, header, lazy pages, command palette
+  entry-server.tsx     build-time rendering and <head> tags per route
+  config/site.ts       personal and contact data
+  content/             projects, stacks, and client websites (language-independent)
+  locales/             pt.ts and en.ts
+  lib/                 router, routes, theme, clipboard, icon map, README hook parser
+  components/          shared UI (page header, filters, palette, dialogs, shadcn/ui)
+  pages/               README, projects, stacks, contacts, and 404 pages
+scripts/
+  prerender.mjs        writes one HTML file per route, sitemap.xml, and _headers
+  serve-dist.mjs       local server that behaves like Cloudflare Pages
+  generate-assets.mjs  CV PDFs, Open Graph images, and screenshots
+vite-plugins/
+  github-readmes.ts    fetches project READMEs at build time
+tests/e2e/             Playwright tests
 ```
-
-To update content (experience, projects, stacks), edit `src/locales/en.ts` and `src/locales/pt.ts`. The Portuguese file is typed against the English one, so a missing key fails the build.
 
 ## Deploy
 
-Static build (`npm run build`) served from `dist/`. The build also writes `projects/`, `stacks/`, and `contacts/` HTML copies with page-specific metadata, so direct links and link previews work on any static host.
+Cloudflare Pages builds `main` with `npm run build` and serves `dist/`. The build writes:
+
+- `index.html`, `projects.html`, `en.html`, `en/projects.html`, ... (served as `/`, `/projects`, `/en`, `/en/projects`)
+- `404.html` and `en/404.html` for missing paths
+- `_headers` with the security headers and asset caching
+
+GitHub Actions runs formatting, lint, the build, and the end-to-end tests on every push and pull request.
+
+## License
+
+The source code is available under the [MIT License](LICENSE). The personal content (texts, CV, and images of client websites) is not covered by it and may not be reused without permission.
 
 ## Contact
 
