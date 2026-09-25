@@ -45,6 +45,8 @@ test.describe('prerendered HTML', () => {
       expect(html).toContain('hreflang="pt-BR"')
       expect(html).toContain('hreflang="en"')
       expect(html).toContain('hreflang="x-default"')
+      // Cloudflare must not rewrite e-mail addresses inside the hydrated markup.
+      expect(html).toContain('<!--email_off--><div id="root">')
     })
   }
 

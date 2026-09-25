@@ -21,6 +21,12 @@ const template = (await fs.readFile(path.join(dist, 'index.html'), 'utf-8'))
     /<link rel="modulepreload" crossorigin/g,
     '<link rel="modulepreload" fetchpriority="low" crossorigin',
   )
+const appRoot = '<div id="root"><!--app-html--></div>'
+
+if (!template.includes(appRoot)) {
+  throw new Error(`index.html must contain ${appRoot}`)
+}
+
 // Chunks Vite already preloads for the entry; per-page preloads skip them.
 const entryPreloads = new Set(
   [...template.matchAll(/rel="modulepreload"[^>]*href="\/([^"]+)"/g)].map((match) => match[1]),
@@ -75,7 +81,10 @@ async function writePage({ url, lang, source, file }) {
     .replace(/<!--app-head[^>]*-->/, () =>
       [head, ...fontPreloads, ...modulePreloads(source)].join('\n    '),
     )
-    .replace('<!--app-html-->', () => appHtml)
+    // Cloudflare's e-mail obfuscation rewrites addresses in the served HTML, and its decoder
+    // restores them as extra text nodes that no longer match what React hydrates. The
+    // address is public anyway (CV, structured data), so keep the app's markup out of it.
+    .replace(appRoot, () => `<!--email_off--><div id="root">${appHtml}</div><!--/email_off-->`)
   const outputPath = path.join(dist, file)
 
   await fs.mkdir(path.dirname(outputPath), { recursive: true })
