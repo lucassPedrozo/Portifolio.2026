@@ -30,7 +30,6 @@ export type IconComponent = ComponentType<{ className?: string }>
 const techIcons: Record<string, IconComponent> = {
   objectscript: ServerCogIcon,
   'intersystems iris': ServerCogIcon,
-  caché: ServerCogIcon,
   sql: DatabaseIcon,
   mysql: DatabaseIcon,
   javascript: SiJavascript,
@@ -67,8 +66,6 @@ const techIcons: Record<string, IconComponent> = {
 const pairOverrides: Record<string, IconComponent> = {
   'apis rest e postman': SiPostman,
   'rest apis and postman': SiPostman,
-  'elementor pro e bebuilder': SiElementor,
-  'elementor pro and bebuilder': SiElementor,
   'c e c++': SiCplusplus,
   'c and c++': SiCplusplus,
 }

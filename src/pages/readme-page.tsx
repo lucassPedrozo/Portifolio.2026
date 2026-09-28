@@ -31,21 +31,19 @@ import { Button } from '@/components/ui/button'
 import { emailHref, site } from '@/config/site'
 import { isLanguage } from '@/lib/routes'
 import { getTechIcon } from '@/lib/tech-icons'
-import { stagger } from '@/lib/utils'
+import { cn, stagger } from '@/lib/utils'
 
 const skills = [
-  'ObjectScript',
-  'InterSystems IRIS',
-  'SQL',
-  'MySQL',
+  'WordPress',
+  'PHP',
   'JavaScript',
   'TypeScript',
-  'PHP',
-  'WordPress',
   'React',
   'Node.js',
-  'Git',
+  'InterSystems IRIS',
+  'SQL',
   'APIs REST',
+  'Git',
 ]
 
 const contactLinks = [
@@ -65,6 +63,7 @@ type Experience = {
   period: string
   role: string
   description: string
+  current: boolean
 }
 
 export function ReadmePage() {
@@ -80,7 +79,7 @@ export function ReadmePage() {
       label: t('readme.summaryExperience'),
       value: t('readme.summaryExperienceValue'),
     },
-    { icon: TargetIcon, label: t('readme.summaryFocus'), value: 'Software / Web' },
+    { icon: TargetIcon, label: t('readme.summaryFocus'), value: t('readme.summaryFocusValue') },
     { icon: GraduationCapIcon, label: t('readme.summaryFormation'), value: 'UFSC' },
   ]
 
@@ -112,7 +111,7 @@ export function ReadmePage() {
               {t('readme.available')}
             </span>
             <MetaItem icon={MapPinIcon}>{site.location}</MetaItem>
-            <MetaItem icon={BriefcaseBusinessIcon}>Software · WordPress · ERP</MetaItem>
+            <MetaItem icon={BriefcaseBusinessIcon}>{t('readme.metaFocus')}</MetaItem>
           </>
         }
         path="about/README.md"
@@ -159,13 +158,23 @@ export function ReadmePage() {
                 {experiences.map((experience, index) => (
                   <article
                     key={`${experience.company}-${experience.role}`}
-                    className="animate-rise-in card-hover rounded-lg border bg-card p-5"
+                    className={cn(
+                      'animate-rise-in card-hover rounded-lg border bg-card p-5',
+                      experience.current && 'border-brand/60 ring-1 ring-brand/25',
+                    )}
                     style={stagger(index + 6)}
                   >
                     <div className="flex gap-3">
                       <IconTile icon={experienceIcons[index] ?? Building2Icon} />
                       <div className="min-w-0">
-                        <h3 className="font-semibold">{experience.role}</h3>
+                        <h3 className="flex flex-wrap items-center gap-2 font-semibold">
+                          {experience.role}
+                          {experience.current ? (
+                            <span className="rounded-full border border-brand/30 bg-brand/10 px-2 py-0.5 text-xs font-medium text-brand-ink">
+                              {t('readme.current')}
+                            </span>
+                          ) : null}
+                        </h3>
                         <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
                           <span>{experience.company}</span>
                           <span className="inline-flex items-center gap-1.5">

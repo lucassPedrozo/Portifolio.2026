@@ -25,18 +25,18 @@ export const en = {
     websites: 'Developed websites',
   },
   meta: {
-    readme: 'Lucas Pedrozo Soares | Software Developer',
+    readme: 'Lucas Pedrozo Soares | Web Developer',
     projects: 'Projects | Lucas Pedrozo Soares',
     stacks: 'Stacks | Lucas Pedrozo Soares',
     contacts: 'Contact | Lucas Pedrozo Soares',
     notFound: '404 | Lucas Pedrozo Soares',
     description: {
       readme:
-        'Software Developer in Joinville, Brazil, experienced in ERP (InterSystems IRIS, ObjectScript), WordPress, API integrations, and web development.',
+        'Web Developer in Joinville, Brazil, on the innovation team at Joinvix. Experienced in WordPress, PHP, JavaScript, API integrations, and ERP customization on InterSystems IRIS.',
       projects:
         'ERP and WordPress case studies, client websites in production, and open-source projects by Lucas Pedrozo Soares.',
       stacks:
-        'Technologies and tools: ObjectScript, InterSystems IRIS, SQL, WordPress, PHP, JavaScript, React, and more.',
+        'Technologies and tools: WordPress, PHP, JavaScript, TypeScript, React, InterSystems IRIS (ObjectScript), SQL, and REST APIs.',
       contacts: 'Contact Lucas Pedrozo Soares by email, WhatsApp, LinkedIn, or GitHub.',
       notFound: 'This page does not exist.',
     },
@@ -48,21 +48,21 @@ export const en = {
     contacts: 'Contact',
   },
   user: {
-    role: 'Software Developer',
+    role: 'Web Developer',
   },
   readme: {
-    hero: 'Software Developer with experience in WordPress, ERP, integrations, web development, and technical support.',
+    hero: 'Web Developer at Joinvix, where I am part of the innovation team. 4+ years in software development, from ERP customization to websites and web solutions.',
     downloadCv: 'Download CV',
     getInTouch: 'Get in touch',
     highlights: [
-      '4+ years in software: ERP customization at WDi Digital (2022-2025) and WordPress development at Joinvix (2025-present).',
-      'Hands-on work with ObjectScript, InterSystems IRIS, SQL, MySQL, JavaScript, PHP, React, and Node.js.',
-      'Analytical, organized profile focused on solving technical problems directly with clients.',
+      'Web development at Joinvix (2025-present) and ERP customization at WDi Digital (2022-2025).',
+      'WordPress, PHP, JavaScript, TypeScript, and React on the web; InterSystems IRIS (ObjectScript) and SQL on the ERP.',
+      'Innovation team: designing and building new solutions, from idea to delivery.',
     ],
     aboutLabel: 'About me',
     aboutTitle: 'Professional profile',
     aboutText:
-      'I work on requirements discovery and analysis, custom solution development, API integrations, system maintenance, website publishing, and direct client support. I aim to build efficient, scalable solutions aligned with each project need.',
+      'I take part in the whole project cycle: I gather requirements with the client, propose the solution, build it, ship it, and follow up after delivery. My ERP background taught me to care about business rules and data integrity, and I now apply that foundation to web development and to building new solutions.',
     experienceLabel: 'Experience',
     experienceTitle: 'Professional history',
     contactTitle: 'Contact',
@@ -70,6 +70,9 @@ export const en = {
     summaryExperience: 'Experience',
     summaryExperienceValue: '4+ years',
     summaryFocus: 'Focus',
+    summaryFocusValue: 'Web & innovation',
+    metaFocus: 'Web development · Innovation · ERP',
+    current: 'Current',
     summaryFormation: 'Education',
     formationTitle: 'Education',
     formationText:
@@ -78,21 +81,24 @@ export const en = {
       {
         company: 'Joinvix',
         period: 'April 2025 - Present',
-        role: 'WordPress Developer',
+        role: 'Web Developer',
+        current: true,
         description:
-          'Development of institutional websites, portals, sales pages, and landing pages with WordPress, Elementor Pro, BeTheme, and BeBuilder. I also work with maintenance, migration, DNS, SSL, plugins, forms, performance, security, and direct technical support for clients.',
+          'Member of the company innovation team, designing and building new solutions for clients and for internal operations, such as the joinvix-footer plugin. I develop institutional websites, portals, and landing pages in WordPress (Elementor Pro and BeTheme) and I am responsible for keeping them running: migrations, DNS and SSL, performance, security, and direct technical support.',
       },
       {
         company: 'WDi Digital',
         period: 'February 2022 - April 2025',
         role: 'Software Developer',
+        current: false,
         description:
-          'Customization of the Consistem ERP with Caché ObjectScript and InterSystems IRIS ObjectScript, including requirements discovery, business rules, SQL, MySQL, routine maintenance, production issue investigation, and API integrations.',
+          'Customization of the Consistem ERP in ObjectScript (InterSystems IRIS) for clients such as Colcci and SETI: requirements gathering with the client, business rule implementation, SQL query optimization, API integrations, and production issue investigation.',
       },
       {
         company: 'Eletropoll - Cable Tray Unit',
         period: 'July 2020 - October 2021',
         role: 'Designer',
+        current: false,
         description:
           'Development of metal part projects in SolidWorks, preparation for CNC and press brakes, technical drawing review, and automation of custom projects with DriveWorks.',
       },
@@ -100,8 +106,9 @@ export const en = {
         company: 'Eletropoll - Panel Unit',
         period: 'February 2019 - May 2020',
         role: 'Young Apprentice - Engineering and PPCP',
+        current: false,
         description:
-          'Support for material control, production orders, document organization, and demand tracking between engineering, planning, and production.',
+          'Support for material control and production orders, bridging engineering, planning, and production.',
       },
     ],
     available: 'Open to opportunities',
@@ -174,8 +181,8 @@ export const en = {
         problem:
           'Client companies needed the ERP adapted to their own business rules, reliable production routines, and integrations with other systems.',
         result:
-          'I gathered requirements, implemented custom routines in Caché and InterSystems IRIS ObjectScript, optimized SQL queries, investigated production issues, and built API integrations.',
-        stack: ['ObjectScript', 'InterSystems IRIS', 'Caché', 'SQL', 'MySQL', 'REST APIs'],
+          'I gathered requirements, implemented custom routines in ObjectScript (InterSystems IRIS), optimized SQL queries, investigated production issues, and built API integrations.',
+        stack: ['InterSystems IRIS', 'ObjectScript', 'SQL', 'REST APIs'],
         highlights: [
           'Business rules',
           'Production support',
@@ -191,8 +198,8 @@ export const en = {
         problem:
           'Clients need websites that are fast to publish, easy to edit, secure, and supported after launch.',
         result:
-          'I build responsive layouts with Elementor Pro, BeTheme, and BeBuilder, and handle migrations, DNS, SSL, plugins, forms, performance, security, and direct client support.',
-        stack: ['WordPress', 'Elementor Pro', 'BeTheme', 'BeBuilder', 'PHP'],
+          'I build responsive WordPress layouts with Elementor Pro and BeTheme, extend them in PHP where the builder falls short, and keep them running: migrations, DNS and SSL, performance, security, and client support.',
+        stack: ['WordPress', 'Elementor Pro', 'PHP'],
         highlights: ['Responsive layouts', 'Migrations', 'DNS and SSL', 'Client support'],
       },
       portfolio: {
@@ -201,7 +208,7 @@ export const en = {
         summary:
           'This portfolio: a React application in a repository-inspired format that presents profile, stacks, projects, and contact channels.',
         problem:
-          'Present my experience across software, WordPress, and ERP coherently, in two languages, in a format that feels familiar to developers.',
+          'Present my path across web development and ERP coherently, in two languages, in a format that feels familiar to developers.',
         result:
           'React and TypeScript application with shareable URLs per page, search, filters, light/dark theme, English/Portuguese content, and SEO metadata.',
         stack: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'shadcn/ui', 'i18next'],
@@ -215,19 +222,19 @@ export const en = {
       'joinvix-footer': {
         name: 'joinvix-footer',
         year: '2026',
-        summary: 'Public WordPress plugin that adds a non-removable footer to websites.',
+        summary:
+          'WordPress plugin that standardizes the Joinvix signature in client website footers.',
         problem:
-          'Standardize the agency credit area across client WordPress sites in a simple, controlled way.',
+          'The agency signature was adjusted site by site, with no standard and no protection against unwanted changes.',
         result:
-          'PHP plugin published on GitHub, built from my day-to-day work maintaining WordPress sites.',
+          'PHP plugin with a settings panel (status, light or dark logo, background color, and link), images served from a CDN, and sensitive settings locked for users outside the company.',
         stack: ['WordPress', 'PHP'],
-        highlights: ['WordPress plugin', 'PHP', 'Customization'],
+        highlights: ['WordPress plugin', 'Settings panel', 'Access control'],
       },
       calculator: {
         name: 'Calculator',
         year: '2025',
-        summary:
-          'Calculator built with JavaScript, HTML, and CSS to practice logic and interface work.',
+        summary: 'Web calculator in plain JavaScript with a responsive layout.',
         problem:
           'Practice events, math operations, and visual composition in a small, focused project.',
         result: 'Public project published on GitHub Pages, demonstrating front-end fundamentals.',
@@ -256,7 +263,7 @@ export const en = {
       'password-app': {
         name: 'passwordApp',
         year: '2024',
-        summary: 'Public JavaScript application focused on studying and practicing web interfaces.',
+        summary: 'Small web app in JavaScript, HTML, and CSS, built as an interface study.',
         problem:
           'Practice interface logic, state manipulation, and organization of a small web tool.',
         result: 'Project published on GitHub, reinforcing JavaScript, HTML, and CSS fundamentals.',
@@ -271,7 +278,7 @@ export const en = {
     count: '{{shown}} of {{total}} stacks shown',
     title: 'Stacks, tools, and technical background',
     intro:
-      'Technologies organized from my experience with ERP, WordPress, web development, integrations, databases, technical tools, and academic education.',
+      'The technologies I work with, how well I know each one, and where I used it in practice.',
     search: 'Search stacks',
     empty: 'No stacks match your search and filters.',
     clearFilters: 'Clear filters',
@@ -301,7 +308,6 @@ export const en = {
       language: 'Language',
       data: 'Data',
       cms: 'CMS',
-      builders: 'Builders',
       quality: 'Quality',
       library: 'Library',
       runtime: 'Runtime',
@@ -316,81 +322,65 @@ export const en = {
         name: 'ObjectScript',
         years: '3+ years',
         experience:
-          'I used Caché ObjectScript and InterSystems IRIS ObjectScript to develop and customize the Consistem ERP.',
+          'The language of the InterSystems IRIS platform, which I used for three years to customize the Consistem ERP.',
         reason:
-          'It is the foundation of my professional experience in ERP, business rules, production routines, and corporate system maintenance.',
+          'It was the foundation of my work with corporate systems: business rules, production routines, and critical data.',
         proof:
-          'I worked on projects for companies such as Colcci and SETI, creating custom solutions, fixing routines, and investigating production issues.',
-        tags: ['erp', 'cache', 'iris'],
+          'I built solutions for companies such as Colcci and SETI, fixing routines and investigating production issues.',
+        tags: ['erp', 'intersystems', 'iris'],
       },
       sql: {
-        name: 'SQL and MySQL',
+        name: 'SQL',
         years: '3+ years',
         experience:
-          'I use them in queries, optimizations, information crossing, and support for ERP routines.',
+          'Queries, optimization, and data cross-referencing on the ERP (IRIS) and on WordPress MySQL/MariaDB databases.',
         reason:
-          'SQL supports much of the reading, treatment, and validation of data in corporate systems.',
+          'SQL supports much of the reading, processing, and validation of data in corporate systems.',
         proof:
-          'I implemented and optimized SQL and MySQL queries during system customizations and maintenance.',
+          'I optimized ERP routine queries and work with data directly in the database during WordPress migrations.',
         tags: ['sql', 'mysql', 'data'],
       },
       wordpress: {
         name: 'WordPress',
         years: 'Professional experience',
         experience:
-          'I develop institutional websites, portals, sales pages, and landing pages in WordPress.',
-        reason:
-          'WordPress enables websites with editorial autonomy, a strong plugin ecosystem, and fast publishing.',
+          'I build institutional websites, portals, and landing pages, with layouts in Elementor Pro and BeTheme and PHP where the visual builder is not enough.',
+        reason: 'It gives clients editorial autonomy, a mature ecosystem, and fast publishing.',
         proof:
-          'I work with maintenance, migration, DNS, SSL, plugins, forms, performance, security, and client support.',
-        tags: ['cms', 'sites', 'plugins'],
-      },
-      elementor: {
-        name: 'Elementor Pro and BeBuilder',
-        years: 'Professional experience',
-        experience:
-          'I use Elementor Pro, BeTheme, and BeBuilder to build and adapt responsive layouts.',
-        reason:
-          'They are important tools for turning scope, content, and visual identity into published pages quickly.',
-        proof:
-          'I created and adjusted layouts for different devices, focusing on usability, compatibility, and publishing.',
-        tags: ['elementor', 'betheme', 'responsive'],
+          '20 client websites live, plus keeping them running: migrations, DNS and SSL, performance, and security.',
+        tags: ['cms', 'elementor', 'betheme'],
       },
       php: {
         name: 'PHP',
         years: 'Professional experience',
-        experience: 'I use it in WordPress contexts, plugins, and custom website features.',
+        experience: 'I use it in WordPress for plugins, hooks, and custom features.',
         reason:
-          'PHP expands the ability to adapt WordPress beyond visual configuration and ready-made plugins.',
-        proof:
-          'I developed the public joinvix-footer plugin and perform technical adjustments in WordPress environments.',
+          'PHP adapts WordPress beyond what the visual builder and off-the-shelf plugins offer.',
+        proof: 'I built the public joinvix-footer plugin, used on Joinvix client websites.',
         tags: ['wordpress', 'plugin', 'web'],
       },
       javascript: {
         name: 'JavaScript',
         years: 'Professional experience',
-        experience:
-          'I use it in web development, interface interactions, personal projects, and integrations.',
+        experience: 'I use it for interfaces, client website interactions, and API consumption.',
         reason:
-          'JavaScript is the central language for web interfaces and also supports automations and API consumption.',
+          'It is the core language of the web, in the browser as well as in Node.js scripts and automations.',
         proof:
-          'It appears in public projects such as passwordApp, Study-of-Physics, and web studies/projects.',
+          'Foundation of this portfolio and of public projects such as Calculator and Study-of-Physics.',
         tags: ['web', 'interfaces', 'api'],
       },
       typescript: {
         name: 'TypeScript',
-        years: 'Practical experience',
-        experience:
-          'I use it in modern React projects to type components, data, and interface flows.',
+        years: 'Personal projects',
+        experience: 'I use it in React projects to type components, data, and interface flows.',
         reason: 'It helps reduce errors, document contracts, and make code safer to maintain.',
         proof: 'This portfolio uses React with TypeScript, Vite, and reusable components.',
         tags: ['typing', 'react', 'maintenance'],
       },
       react: {
         name: 'React',
-        years: 'Practical knowledge',
-        experience:
-          'I use it to build componentized interfaces, portfolio pages, and responsive web experiences.',
+        years: 'Personal projects',
+        experience: 'I use it to build componentized, responsive interfaces.',
         reason:
           'React fits well with reusable components, local state, and interfaces that need to evolve in parts.',
         proof:
@@ -399,76 +389,70 @@ export const en = {
       },
       nodejs: {
         name: 'Node.js',
-        years: 'Practical knowledge',
-        experience:
-          'I have Node.js knowledge for web development support, scripts, and integrations.',
-        reason:
-          'Node.js allows JavaScript to be used outside the browser as well, creating APIs and auxiliary routines.',
+        years: 'Personal projects',
+        experience: 'I use it for build scripts, automations, and development tooling.',
+        reason: 'It lets JavaScript run outside the browser to automate tasks and build APIs.',
         proof:
-          'It is part of my declared technical base alongside JavaScript, React, Laravel, and REST APIs.',
+          'The scripts behind this portfolio (page prerendering and PDF CV generation) run on Node.js.',
         tags: ['api', 'scripts', 'backend'],
       },
       'rest-apis': {
         name: 'REST APIs and Postman',
         years: 'Professional experience',
-        experience:
-          'I consume and integrate APIs to query, process, and cross-reference information.',
-        reason:
-          'Integrations connect systems, reduce manual operations, and enable solutions aligned with business rules.',
+        experience: 'I integrate systems through APIs to query, process, and cross-reference data.',
+        reason: 'Integrations connect systems, remove manual work, and keep data consistent.',
         proof:
-          'I worked with APIs in ERP environments and use Postman as a technical support tool.',
+          'I built API integrations on the Consistem ERP and use Postman to test and document calls.',
         tags: ['rest-api', 'postman', 'integration'],
       },
       laravel: {
         name: 'Laravel',
-        years: 'Knowledge',
-        experience: 'I have Laravel knowledge as part of my PHP web development background.',
+        years: 'Studying',
+        experience: 'I am studying Laravel as the next step in building PHP applications.',
         reason:
-          'Laravel organizes PHP projects with routes, controllers, and known patterns from the web ecosystem.',
-        proof: 'It appears in my technical knowledge set alongside PHP, WordPress, and Node.js.',
+          'It structures PHP applications with routes, controllers, an ORM, and established ecosystem patterns.',
+        proof: 'Not used professionally yet; it builds on my PHP experience with WordPress.',
         tags: ['php', 'framework', 'web'],
       },
       'c-cpp': {
         name: 'C and C++',
         years: 'Academic education',
         experience:
-          'I used them during the Bachelor in Science and Technology for logic, algorithms, data structures, and object-oriented programming.',
+          'Used in the Bachelor in Science and Technology (UFSC) for algorithms, data structures, and object-oriented programming.',
         reason:
-          'The C and C++ foundation strengthens logical reasoning, understanding of structures, and problem solving.',
-        proof:
-          'My education at UFSC involved programming, algorithms, and problem solving with C and C++.',
+          'They give me the fundamentals (memory, structures, complexity) that I apply in any language.',
+        proof: 'UFSC programming courses, with team projects built in C and C++.',
         tags: ['algorithms', 'oop', 'fundamentals'],
       },
       git: {
         name: 'Git and GitHub',
         years: 'Professional experience',
-        experience:
-          'I use them to version code, organize projects, track changes, and maintain public repositories.',
+        experience: 'I use them daily to version code, review changes, and ship projects.',
         reason:
           'Version control is essential for collaboration, traceability, and safe code maintenance.',
-        proof: 'My public GitHub profile brings together projects, studies, and this portfolio.',
+        proof:
+          'My public projects are on GitHub, including this portfolio with CI on GitHub Actions.',
         tags: ['git', 'github', 'versioning'],
       },
       solidworks: {
         name: 'SolidWorks and DriveWorks',
         years: 'Professional experience',
         experience:
-          'I used them in metal part projects, technical drawings, CNC preparation, and custom project automation.',
+          'Used as a Designer on metal parts for CNC and to automate custom projects with DriveWorks.',
         reason:
-          'This experience reinforces technical organization, requirements reading, and work between engineering and production.',
-        proof:
-          'I worked as a Designer at Eletropoll, collaborating with engineering and production.',
+          'My first contact with automation: rules that generate projects, before I programmed professionally.',
+        proof: 'I worked as a Designer at Eletropoll from 2020 to 2021.',
         tags: ['solidworks', 'driveworks', 'engineering'],
       },
     },
   },
   contacts: {
-    role: 'Software Developer | WordPress | ERP',
+    role: 'Web Developer · Innovation Team',
     availability: 'Available for projects and opportunities',
     responseTime: '1-2 business days',
     title: 'Contacts',
     intro:
-      'Updated professional channels from my resume: phone, email, LinkedIn, GitHub, and public portfolio.',
+      'For proposals, projects, or a conversation about technology, pick whichever channel you prefer.',
     preference: 'Preference',
     preferredValue: 'Email',
     response: 'Response',
@@ -477,7 +461,7 @@ export const en = {
     phone: 'Phone',
     briefing: 'Quick briefing',
     briefingText:
-      'For projects, send context, goal, approximate timeline, current environment, and references. This helps evaluate scope, integrations, WordPress, ERP, or technical needs more clearly.',
+      'For projects, send the context, goal, approximate timeline, current environment, and references. This helps me assess scope and approach from the first reply.',
     location: 'Location',
     sendEmail: 'Send email',
     whatsapp: 'WhatsApp',

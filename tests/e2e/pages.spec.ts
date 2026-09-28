@@ -5,13 +5,13 @@ import { openPage } from './helpers'
 const pages = [
   {
     path: '/',
-    title: 'Lucas Pedrozo Soares | Desenvolvedor de Software',
+    title: 'Lucas Pedrozo Soares | Desenvolvedor Web',
     h1: 'Lucas Pedrozo Soares',
   },
   { path: '/projects', title: 'Projetos | Lucas Pedrozo Soares', h1: 'Projetos e estudos de caso' },
   { path: '/stacks', title: 'Stacks | Lucas Pedrozo Soares', h1: 'Stacks, ferramentas' },
   { path: '/contacts', title: 'Contato | Lucas Pedrozo Soares', h1: 'Contatos' },
-  { path: '/en', title: 'Lucas Pedrozo Soares | Software Developer', h1: 'Lucas Pedrozo Soares' },
+  { path: '/en', title: 'Lucas Pedrozo Soares | Web Developer', h1: 'Lucas Pedrozo Soares' },
   {
     path: '/en/projects',
     title: 'Projects | Lucas Pedrozo Soares',

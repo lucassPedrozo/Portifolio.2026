@@ -14,7 +14,6 @@ export type StackType =
   | 'language'
   | 'data'
   | 'cms'
-  | 'builders'
   | 'quality'
   | 'library'
   | 'runtime'
@@ -37,7 +36,6 @@ export const stacks = [
   { id: 'objectscript', category: 'erpBackend', level: 'advanced', type: 'language' },
   { id: 'sql', category: 'database', level: 'advanced', type: 'data' },
   { id: 'wordpress', category: 'webDevelopment', level: 'advanced', type: 'cms' },
-  { id: 'elementor', category: 'webDevelopment', level: 'advanced', type: 'builders' },
   { id: 'php', category: 'backend', level: 'intermediate', type: 'language' },
   { id: 'javascript', category: 'frontend', level: 'advanced', type: 'language' },
   { id: 'typescript', category: 'frontend', level: 'intermediate', type: 'quality' },

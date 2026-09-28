@@ -1,6 +1,6 @@
 # Portfolio.2026
 
-Personal portfolio of **Lucas Pedrozo Soares**, Software Developer (ERP, WordPress, integrations, and web development).
+Personal portfolio of **Lucas Pedrozo Soares**, Web Developer on the innovation team at Joinvix (WordPress, PHP, JavaScript, and a background in ERP customization).
 
 **Live:** [lucas.pedrozo.dev.br](https://lucas.pedrozo.dev.br/) · [English](https://lucas.pedrozo.dev.br/en)
 

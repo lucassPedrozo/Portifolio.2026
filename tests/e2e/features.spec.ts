@@ -47,7 +47,7 @@ test('empty filter results offer a reset', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Limpar filtros' }).click()
   await expect(page).toHaveURL('/stacks')
-  await expect(page.locator('article')).toHaveCount(14)
+  await expect(page.locator('article')).toHaveCount(13)
 })
 
 test('email can be copied', async ({ page, context }) => {

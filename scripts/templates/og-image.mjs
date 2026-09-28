@@ -10,8 +10,8 @@ export function ogImageHtml({ fontUrl, sectionLabel, name, headline, tags, domai
   @font-face { font-family: 'Geist'; src: url('${fontUrl}') format('woff2'); font-weight: 100 900; }
   * { box-sizing: border-box; margin: 0; }
   html, body { width: 1200px; height: 630px; }
-  body { background: #0a0a0a; color: #fafafa; font-family: 'Geist', sans-serif; display: flex; overflow: hidden; position: relative; }
-  .side { width: 300px; background: #171717; border-right: 1px solid rgba(255,255,255,.1); padding: 44px 28px; display: flex; flex-direction: column; gap: 14px; font-size: 20px; color: #a3a3a3; }
+  body { background: #020203; color: #fafafa; font-family: 'Geist', sans-serif; display: flex; overflow: hidden; position: relative; }
+  .side { width: 300px; background: #030407; border-right: 1px solid rgba(255,255,255,.1); padding: 44px 28px; display: flex; flex-direction: column; gap: 14px; font-size: 20px; color: #a3a3a3; }
   .side .label { font-size: 15px; color: #737373; margin-bottom: 6px; }
   .file { display: flex; justify-content: space-between; padding: 8px 12px; border-radius: 8px; }
   .file.active { background: #262626; color: #fafafa; }

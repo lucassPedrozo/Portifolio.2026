@@ -25,7 +25,7 @@ function applyTheme(theme: Theme) {
   root.style.colorScheme = theme
 
   for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
-    meta.setAttribute('content', theme === 'dark' ? '#0a0a0a' : '#ffffff')
+    meta.setAttribute('content', theme === 'dark' ? '#020203' : '#ffffff')
   }
 
   listeners.forEach((listener) => listener())

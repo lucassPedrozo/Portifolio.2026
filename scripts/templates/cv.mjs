@@ -27,6 +27,8 @@ export function cvHtml({ fontUrl, lang, labels, site, t, experiences, skills, pr
   .item-meta { color: #525252; white-space: nowrap; }
   .item-sub { color: #525252; }
   .item p { margin-top: 2pt; color: #262626; }
+  .item.current { border: 1.25pt solid #ff9500; border-radius: 5pt; padding: 5pt 7pt 6pt; margin: 2pt 0 7pt; }
+  .badge { display: inline-block; margin-left: 6pt; padding: 0 5pt; border-radius: 8pt; background: #fff4e5; color: #a85a00; font-size: 7.5pt; font-weight: 600; letter-spacing: 0.3pt; text-transform: uppercase; vertical-align: 1pt; }
   .skills { display: grid; grid-template-columns: 44mm 1fr; gap: 3pt 10pt; }
   .skills dt { font-weight: 600; }
   .skills dd { color: #262626; }
@@ -54,8 +56,8 @@ export function cvHtml({ fontUrl, lang, labels, site, t, experiences, skills, pr
   <h2>${labels.experience}</h2>
   ${experiences
     .map(
-      (experience) => `<div class="item">
-    <div class="item-head"><span class="item-title">${escape(experience.role)}</span><span class="item-meta">${escape(experience.period)}</span></div>
+      (experience) => `<div class="item${experience.current ? ' current' : ''}">
+    <div class="item-head"><span class="item-title">${escape(experience.role)}${experience.current ? `<span class="badge">${labels.current}</span>` : ''}</span><span class="item-meta">${escape(experience.period)}</span></div>
     <div class="item-sub">${escape(experience.company)}</div>
     <p>${escape(experience.description)}</p>
   </div>`,
