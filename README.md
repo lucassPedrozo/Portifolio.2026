@@ -22,7 +22,7 @@ The site is laid out like a code repository: each section is a "file" in the sid
 - **Prerendered pages** in Portuguese and English, with per-page titles, descriptions, Open Graph images, `hreflang` alternates, JSON-LD, and a sitemap
 - **Command palette** (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd>): jump to pages, projects, and technologies, or switch theme/language, copy the email, and download the CV
 - **Shareable filters**: search and filters on projects and stacks live in the URL (`/projects?category=wordpress`), and every project has a direct link (`/projects#calculator`)
-- **README reader**: project READMEs are fetched from GitHub at build time and rendered in the portfolio; a `Hook para portfolio` section in a README updates that project's card (see below)
+- **README reader**: project READMEs are fetched from GitHub at build time and rendered in the portfolio; screenshots listed in a README's `Hook para portfolio` section are added to that project's card (see below)
 - Language suggestion based on the browser, without automatic redirects; the visitor's choice is remembered
 - Light and dark theme that follows the system until the visitor picks one
 - Copy-to-clipboard, WhatsApp link, previous/next page navigation, back-to-top, and a themed 404 page
@@ -69,9 +69,9 @@ npm run dev
 
 `pt.ts` is typed against `en.ts`, so a text missing in one language fails the build. After changing profile data, run `npm run assets` to refresh the CV and preview images.
 
-### Updating a project from its repository
+### Adding screenshots from a repository
 
-Add this section to a project's `README.md` on GitHub; the next deploy picks it up:
+The text of each card lives in the locale files, edited for the portfolio in both languages. The `Imagens` list of this README section adds screenshots to the card on the next deploy; the other fields are kept as notes for writing the card text:
 
 ```markdown
 ## Hook para portfolio
@@ -99,7 +99,7 @@ Add this section to a project's `README.md` on GitHub; the next deploy picks it 
 - `assets/project_images/img1.jpg`
 ```
 
-Hook texts are Portuguese, so they replace the Portuguese copy only; images appear in both languages.
+Images appear in both languages.
 
 ## Project structure
 
@@ -119,6 +119,7 @@ scripts/
   generate-assets.mjs  CV PDFs, Open Graph images, and screenshots
 vite-plugins/
   github-readmes.ts    fetches project READMEs at build time
+  github-repositories.ts  lists public repositories for the sidebar at build time
 tests/e2e/             Playwright tests
 ```
 

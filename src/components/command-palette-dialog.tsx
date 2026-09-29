@@ -1,6 +1,7 @@
 import { Command } from 'cmdk'
 import {
   DownloadIcon,
+  EyeIcon,
   FileIcon,
   GlobeIcon,
   LanguagesIcon,
@@ -234,6 +235,14 @@ export default function CommandPaletteDialog({
                 {t('palette.actions.downloadCv')}
               </Item>
               <Item
+                icon={EyeIcon}
+                keywords={['cv', 'pdf', 'resume', 'currículo']}
+                onSelect={() => run(() => openExternal(site.cv[lang]))}
+                value={`action ${t('palette.actions.viewCv')}`}
+              >
+                {t('palette.actions.viewCv')}
+              </Item>
+              <Item
                 icon={SiWhatsapp}
                 onSelect={() =>
                   run(() => openExternal(getWhatsAppUrl(t('contacts.whatsappMessage'))))
@@ -261,10 +270,10 @@ export default function CommandPaletteDialog({
             <Command.Group className={groupClassName} heading={t('palette.groups.sites')}>
               {developedSites.map((item) => (
                 <Item
-                  hint={t(`projects.sites.kinds.${item.kind}`)}
+                  hint={t(`projects.sites.platforms.${item.platform}`)}
                   icon={GlobeIcon}
                   key={item.domain}
-                  keywords={['wordpress', 'site']}
+                  keywords={[item.platform, 'site']}
                   onSelect={() => run(() => openExternal(getSiteUrl(item)))}
                   value={`site ${item.domain}`}
                 >

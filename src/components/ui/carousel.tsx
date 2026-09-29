@@ -86,9 +86,24 @@ function Carousel({
     api.on('select', onSelect)
 
     return () => {
+      api.off('reInit', onSelect)
       api.off('select', onSelect)
     }
   }, [api, onSelect])
+
+  // Arrow keys move between slides while focus is inside the carousel.
+  const handleKeyDown = React.useCallback(
+    (event: React.KeyboardEvent<HTMLDivElement>) => {
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault()
+        scrollPrev()
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault()
+        scrollNext()
+      }
+    },
+    [scrollPrev, scrollNext],
+  )
 
   return (
     <CarouselContext.Provider
@@ -106,6 +121,7 @@ function Carousel({
         aria-roledescription="carousel"
         className={cn('relative', className)}
         data-slot="carousel"
+        onKeyDownCapture={handleKeyDown}
         role="region"
         {...props}
       >

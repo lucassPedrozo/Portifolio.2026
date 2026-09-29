@@ -166,6 +166,8 @@ const contentSecurityPolicy = [
   'upgrade-insecure-requests',
 ].join('; ')
 
+// The CV PDFs are shown inside the site, so they may be framed by the site itself; the
+// "! Header" lines detach the site-wide DENY rules for that path only.
 await fs.writeFile(
   path.join(dist, '_headers'),
   `/*
@@ -178,6 +180,11 @@ await fs.writeFile(
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+/cv/*
+  ! X-Frame-Options
+  ! Content-Security-Policy
+  Content-Security-Policy: frame-ancestors 'self'
 `,
 )
 

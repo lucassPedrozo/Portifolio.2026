@@ -17,6 +17,20 @@ test('command palette jumps to a project and highlights it', async ({ page }) =>
   await expect(page.locator('#calculator')).toHaveAttribute('data-highlighted', 'true')
 })
 
+test('the CV can be viewed inside the site', async ({ page, request }) => {
+  await openPage(page, '/')
+  await page.getByRole('button', { name: 'Ver currículo' }).click()
+
+  const frame = page.getByTitle('Currículo')
+  await expect(frame).toBeVisible()
+  await expect(frame).toHaveAttribute('src', /\/cv\/lucas-pedrozo-soares-curriculo\.pdf/)
+
+  // The site-wide DENY rules would block the frame; the PDF may only be framed by the site.
+  const pdf = await request.get('/cv/lucas-pedrozo-soares-curriculo.pdf')
+  expect(pdf.headers()['x-frame-options']).toBeUndefined()
+  expect(pdf.headers()['content-security-policy']).toBe("frame-ancestors 'self'")
+})
+
 test('command palette search ignores accents', async ({ page }) => {
   await openPage(page, '/')
   await page.getByRole('button', { name: /Buscar/ }).click()
@@ -34,7 +48,7 @@ test('project filters live in the URL', async ({ page }) => {
     .getByRole('button', { name: 'Todos' })
     .click()
   await expect(page).toHaveURL('/projects')
-  await expect(page.locator('article')).toHaveCount(7)
+  await expect(page.locator('article')).toHaveCount(13)
 
   await page.getByRole('searchbox', { name: 'Buscar projetos' }).fill('física')
   await expect(page).toHaveURL(/q=f%C3%ADsica/)
@@ -47,7 +61,7 @@ test('empty filter results offer a reset', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Limpar filtros' }).click()
   await expect(page).toHaveURL('/stacks')
-  await expect(page.locator('article')).toHaveCount(13)
+  await expect(page.locator('article')).toHaveCount(15)
 })
 
 test('email can be copied', async ({ page, context }) => {

@@ -15,16 +15,19 @@ import {
   GlobeIcon,
   HammerIcon,
   ImagesIcon,
+  InfoIcon,
   Layers3Icon,
   LayoutTemplateIcon,
   LockIcon,
   RocketIcon,
   SparklesIcon,
   TagIcon,
+  WrenchIcon,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { SiGithub, SiWordpress } from 'react-icons/si'
 import readmes from 'virtual:github-readmes'
+import repositories from 'virtual:github-repositories'
 
 import { CopyButton } from '@/components/copy-button'
 import { EmptyState } from '@/components/empty-state'
@@ -41,6 +44,7 @@ import {
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
+  type CarouselApi,
 } from '@/components/ui/carousel'
 import {
   Dialog,
@@ -58,10 +62,11 @@ import {
   type ProjectStatus,
 } from '@/content/projects'
 import { site } from '@/config/site'
-import { developedSites, getSiteUrl } from '@/content/sites'
+import { developedSites, getSitesByPlatform, getSiteUrl, type SitePlatform } from '@/content/sites'
+import { formatDate } from '@/lib/dates'
 import { getGitHubRepositoryInfo, getRawRepositoryAssetUrl } from '@/lib/project-readme'
 import { useEnumParam, useQueryParam, useRevealFilteredResults } from '@/lib/router'
-import { getPagePath, isLanguage } from '@/lib/routes'
+import { getPagePath, isLanguage, type Language } from '@/lib/routes'
 import { getTechIcon, type IconComponent } from '@/lib/tech-icons'
 import { cn, stagger } from '@/lib/utils'
 
@@ -98,6 +103,8 @@ const categoryIcons: Record<ProjectCategory, IconComponent> = {
   portfolio: LayoutTemplateIcon,
   erp: DatabaseIcon,
   wordpress: SiWordpress,
+  ai: SparklesIcon,
+  internalTool: WrenchIcon,
   webApp: AppWindowIcon,
   study: FlaskConicalIcon,
 }
@@ -124,78 +131,137 @@ const statusStyles: Record<ProjectStatus, { icon: IconComponent; className: stri
   },
 }
 
-// WordPress work is best represented by its logo; other projects use their main tech.
+const lastPushByRepository = new Map(
+  repositories.map((repository) => [repository.url.toLowerCase(), repository.pushedAt]),
+)
+
+// WordPress work and AI products are best represented by their category icon; other
+// projects use their main tech.
 function getProjectIcon(project: Project) {
-  if (project.category === 'wordpress') {
-    return categoryIcons.wordpress
+  if (project.category === 'wordpress' || project.category === 'ai') {
+    return categoryIcons[project.category]
   }
 
   return getTechIcon(project.stack[0]) ?? categoryIcons[project.category] ?? FolderGit2Icon
 }
 
-// Merges the "Hook para portfolio" section of the repository README (read at build time)
-// into the project. The hooks are written in Portuguese, so their text only replaces the
-// Portuguese copy; repository images are added in every language.
+// Adds the images listed in the "Hook para portfolio" section of the repository README
+// (read at build time). The card text always comes from the locale files, which are
+// edited for the portfolio in both languages; the hook only contributes screenshots.
+// README captions are written in Portuguese, so other languages get a numbered label.
 function withReadmeHook(
   project: Project,
-  language: string | undefined,
+  lang: Language,
   categoryLabel: string,
   repositoryImageLabel: (index: number) => string,
 ): ProjectView {
   const readme = project.repository ? readmes[project.repository] : undefined
   const repository = getGitHubRepositoryInfo(project.repository)
   const hook = readme?.hook
-  const useHookText = Boolean(hook) && language === 'pt'
   const repositoryImages =
     hook && repository && readme
-      ? hook.images.map((path, index) => ({
-          src: getRawRepositoryAssetUrl(repository, path, readme.branch),
-          caption: repositoryImageLabel(index + 1),
+      ? hook.images.map((image, index) => ({
+          src: getRawRepositoryAssetUrl(repository, image.path, readme.branch),
+          caption: lang === 'pt' && image.caption ? image.caption : repositoryImageLabel(index + 1),
         }))
       : []
 
   return {
     ...project,
-    categoryLabel: (useHookText && hook?.category) || categoryLabel,
-    summary: (useHookText && hook?.summary) || project.summary,
-    problem: (useHookText && hook?.context) || project.problem,
-    result: (useHookText && hook?.result) || project.result,
-    highlights: useHookText && hook?.highlights.length ? hook.highlights : project.highlights,
-    stack: useHookText && hook?.stacks.length ? hook.stacks : project.stack,
+    categoryLabel,
     images: [...project.images, ...repositoryImages],
     readmeBranch: readme?.branch,
   }
 }
 
+// Public repositories show their last push; confidential case studies show their period.
+function ProjectDate({ project, lang }: { project: Project; lang: Language }) {
+  const { t } = useTranslation()
+  const pushedAt = project.repository && lastPushByRepository.get(project.repository.toLowerCase())
+  const date = pushedAt ? formatDate(pushedAt, lang, 'long') : null
+
+  return (
+    <span
+      className="inline-flex items-center gap-1.5 text-sm text-muted-foreground"
+      title={date ? t('projects.updated') : undefined}
+    >
+      <CalendarIcon className="size-3.5" />
+      {date ? (
+        <time dateTime={pushedAt || undefined}>{t('projects.updatedOn', { date })}</time>
+      ) : (
+        project.year
+      )}
+    </span>
+  )
+}
+
+// Full-page captures (desktop width, taller than the frame) would shrink to an unreadable
+// strip with object-contain, so they fill the width and scroll inside the frame instead.
+// Phone screenshots stay centered: even at retina resolution they are under 1280px wide.
+function isFullPageCapture(image: HTMLImageElement) {
+  return image.naturalWidth >= 1280 && image.naturalHeight / image.naturalWidth > 0.75
+}
+
 function ProjectImageFrame({ image, alt }: { image: ProjectImage; alt: string }) {
   const { t } = useTranslation()
-  const [failed, setFailed] = useState(false)
+  const [status, setStatus] = useState<'loading' | 'loaded' | 'failed'>('loading')
+  const [scrollable, setScrollable] = useState(false)
+
+  if (status === 'failed') {
+    return (
+      <div className="grid aspect-video place-items-center bg-muted p-6 text-center text-sm text-muted-foreground">
+        <span className="flex flex-col items-center gap-2">
+          <ImagesIcon className="size-8" />
+          {t('projects.images.unavailable')}
+        </span>
+      </div>
+    )
+  }
 
   return (
     <div className="relative aspect-video bg-muted">
-      {failed ? (
-        <div className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-muted-foreground">
-          <span className="flex flex-col items-center gap-2">
-            <ImagesIcon className="size-8" />
-            {t('projects.images.unavailable')}
-          </span>
-        </div>
-      ) : (
+      {status === 'loading' ? (
+        <div aria-hidden="true" className="absolute inset-0 animate-pulse bg-muted" />
+      ) : null}
+      <div
+        className={cn(
+          'absolute inset-0',
+          scrollable &&
+            'overflow-y-auto overscroll-contain focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset',
+        )}
+        tabIndex={scrollable ? 0 : undefined}
+      >
+        {/* Eager: the dialog opens on demand, and lazy images in off-screen slides only
+            start loading once they slide in, which leaves an empty frame. */}
         <img
           alt={alt}
-          className="absolute inset-0 size-full object-contain"
+          className={cn(
+            'transition-opacity duration-300',
+            scrollable ? 'block h-auto w-full' : 'size-full object-contain',
+            status === 'loaded' ? 'opacity-100' : 'opacity-0',
+          )}
           decoding="async"
-          loading="lazy"
-          onError={() => setFailed(true)}
+          onError={() => setStatus('failed')}
+          onLoad={(event) => {
+            setScrollable(isFullPageCapture(event.currentTarget))
+            setStatus('loaded')
+          }}
           src={image.src}
         />
-      )}
+      </div>
+      {scrollable ? (
+        <span className="pointer-events-none absolute top-2 right-2 rounded-full border bg-background/85 px-2 py-0.5 text-xs text-muted-foreground backdrop-blur">
+          {t('projects.images.scroll')}
+        </span>
+      ) : null}
     </div>
   )
 }
 
 function ProjectImagesDialog({ project }: { project: ProjectView }) {
   const { t } = useTranslation()
+  const [api, setApi] = useState<CarouselApi>()
+  const hasSeveral = project.images.length > 1
 
   return (
     <Dialog>
@@ -205,21 +271,29 @@ function ProjectImagesDialog({ project }: { project: ProjectView }) {
           {t('projects.images.open')}
         </Button>
       </DialogTrigger>
-      <DialogContent closeLabel={t('common.close')}>
+      <DialogContent
+        className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
+        closeLabel={t('common.close')}
+        // The dialog opens with a zoom animation; slides measured mid-animation are 5% too
+        // narrow and show a sliver of the next image, so measure again once it settles.
+        onAnimationEnd={() => api?.reInit()}
+      >
         <DialogHeader>
           <DialogTitle>{project.name}</DialogTitle>
           <DialogDescription>{t('projects.images.description')}</DialogDescription>
         </DialogHeader>
 
-        <Carousel className="mt-1" opts={{ loop: true }}>
+        {/* min-w-0: as a grid item the carousel would otherwise grow to the intrinsic width
+            of a large screenshot and overflow the dialog. */}
+        <Carousel className="mt-1 min-w-0" opts={{ loop: hasSeveral }} setApi={setApi}>
           <CarouselContent>
             {project.images.map((image, index) => (
               <CarouselItem key={image.src}>
                 <figure className="overflow-hidden rounded-md border bg-muted">
                   <ProjectImageFrame alt={`${project.name}: ${image.caption}`} image={image} />
-                  <figcaption className="flex items-center justify-between gap-3 border-t bg-card px-4 py-3 text-sm">
-                    <span className="font-medium">{image.caption}</span>
-                    <span className="text-muted-foreground">
+                  <figcaption className="flex items-start justify-between gap-4 border-t bg-card px-4 py-3 text-sm">
+                    <span className="leading-6 font-medium">{image.caption}</span>
+                    <span className="shrink-0 leading-6 text-muted-foreground tabular-nums">
                       {index + 1}/{project.images.length}
                     </span>
                   </figcaption>
@@ -227,24 +301,38 @@ function ProjectImagesDialog({ project }: { project: ProjectView }) {
               </CarouselItem>
             ))}
           </CarouselContent>
-          <CarouselPrevious label={t('common.previous')} />
-          <CarouselNext label={t('common.next')} />
+          {hasSeveral ? (
+            <>
+              <CarouselPrevious label={t('common.previous')} />
+              <CarouselNext label={t('common.next')} />
+            </>
+          ) : null}
         </Carousel>
       </DialogContent>
     </Dialog>
   )
 }
 
-function DevelopedSitesSection({ query }: { query: string }) {
+const platformIcons: Record<SitePlatform, IconComponent> = {
+  wordpress: SiWordpress,
+  spa: AppWindowIcon,
+}
+
+function DevelopedSitesSection({ query, platform }: { query: string; platform?: SitePlatform }) {
   const { t } = useTranslation()
   const normalizedQuery = query.trim().toLowerCase()
   const sites = developedSites.filter(
     (item) =>
-      normalizedQuery.length === 0 ||
-      [item.domain, t(`projects.sites.kinds.${item.kind}`)]
-        .join(' ')
-        .toLowerCase()
-        .includes(normalizedQuery),
+      (!platform || item.platform === platform) &&
+      (normalizedQuery.length === 0 ||
+        [
+          item.domain,
+          t(`projects.sites.kinds.${item.kind}`),
+          t(`projects.sites.platforms.${item.platform}`),
+        ]
+          .join(' ')
+          .toLowerCase()
+          .includes(normalizedQuery)),
   )
 
   if (sites.length === 0) {
@@ -269,27 +357,51 @@ function DevelopedSitesSection({ query }: { query: string }) {
           </p>
         </div>
         <p className="max-w-3xl text-muted-foreground">{t('projects.sites.intro')}</p>
-        <ul className="grid gap-3 @2xl/main:grid-cols-2 @5xl/main:grid-cols-3">
-          {sites.map((item) => (
-            <li key={item.domain}>
-              <a
-                className="card-hover flex items-center gap-3 rounded-lg border bg-card p-3 text-sm hover:bg-muted/40"
-                href={getSiteUrl(item)}
-                rel="noreferrer"
-                target="_blank"
-              >
-                <IconTile icon={GlobeIcon} />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium">{item.domain}</span>
-                  <span className="block text-muted-foreground">
-                    {t(`projects.sites.kinds.${item.kind}`)}
-                  </span>
+        <p className="flex max-w-3xl items-start gap-2.5 rounded-lg border border-brand/25 bg-brand/5 p-4 text-sm leading-6 text-muted-foreground">
+          <InfoIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand-ink" />
+          {t('projects.sites.notice')}
+        </p>
+
+        {getSitesByPlatform(sites).map((group) => {
+          const PlatformIcon = platformIcons[group.platform]
+
+          return (
+            <section key={group.platform} aria-labelledby={`sites-${group.platform}`}>
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h3 className="text-lg font-semibold" id={`sites-${group.platform}`}>
+                  {t(`projects.sites.platforms.${group.platform}`)}
+                </h3>
+                <span className="text-sm text-muted-foreground tabular-nums">
+                  {t('projects.sites.count', { count: group.sites.length })}
                 </span>
-                <ArrowUpRightIcon className="size-4 shrink-0 text-muted-foreground" />
-              </a>
-            </li>
-          ))}
-        </ul>
+              </div>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {t(`projects.sites.platformDescriptions.${group.platform}`)}
+              </p>
+              <ul className="mt-3 grid grid-cols-1 gap-3 @2xl/main:grid-cols-2 @5xl/main:grid-cols-3">
+                {group.sites.map((item) => (
+                  <li key={item.domain} className="min-w-0">
+                    <a
+                      className="card-hover flex items-center gap-3 rounded-lg border bg-card p-3 text-sm hover:bg-muted/40"
+                      href={getSiteUrl(item)}
+                      rel="noreferrer"
+                      target="_blank"
+                    >
+                      <IconTile icon={PlatformIcon} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-medium">{item.domain}</span>
+                        <span className="block text-muted-foreground">
+                          {t(`projects.sites.kinds.${item.kind}`)}
+                        </span>
+                      </span>
+                      <ArrowUpRightIcon className="size-4 shrink-0 text-muted-foreground" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        })}
       </PageContainer>
     </section>
   )
@@ -326,14 +438,11 @@ export function ProjectsPage() {
           })),
         }
 
-        return withReadmeHook(
-          project,
-          language,
-          t(`projects.categories.${data.category}`),
-          (index) => t('projects.images.repository', { index }),
+        return withReadmeHook(project, lang, t(`projects.categories.${data.category}`), (index) =>
+          t('projects.images.repository', { index }),
         )
       }),
-    [language, t],
+    [lang, t],
   )
   const stats = [
     { icon: FolderKanbanIcon, value: projects.length, label: t('projects.stats.items') },
@@ -458,14 +567,11 @@ export function ProjectsPage() {
                     {t(`projects.statuses.${project.status}`)}
                   </span>
                 </div>
-                <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-                  <span>{project.categoryLabel}</span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <CalendarIcon className="size-3.5" />
-                    {project.year}
-                  </span>
+                <div className="mt-4 text-sm text-muted-foreground">{project.categoryLabel}</div>
+                <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <h2 className="text-2xl font-semibold tracking-normal">{project.name}</h2>
+                  <ProjectDate lang={lang} project={project} />
                 </div>
-                <h2 className="mt-1 text-2xl font-semibold tracking-normal">{project.name}</h2>
 
                 <p className="mt-4 text-sm leading-6 text-muted-foreground">{project.summary}</p>
 
@@ -577,7 +683,12 @@ export function ProjectsPage() {
         </PageContainer>
       </section>
 
-      {showSites ? <DevelopedSitesSection query={query} /> : null}
+      {showSites ? (
+        <DevelopedSitesSection
+          platform={activeCategory === 'wordpress' ? 'wordpress' : undefined}
+          query={query}
+        />
+      ) : null}
     </div>
   )
 }

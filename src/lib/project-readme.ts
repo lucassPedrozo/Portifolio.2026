@@ -5,7 +5,13 @@ export type ProjectReadmeHook = {
   result?: string
   highlights: string[]
   stacks: string[]
-  images: string[]
+  images: ProjectReadmeImage[]
+}
+
+export type ProjectReadmeImage = {
+  path: string
+  /** Text after the path on the same line, e.g. "`img1.png` — the dashboard". */
+  caption?: string
 }
 
 export type GitHubRepositoryInfo = {
@@ -77,7 +83,26 @@ export function parseProjectReadmeHook(markdown: string): ProjectReadmeHook | nu
     result: readTextField(section, fieldLabels.result),
     highlights: readListField(section, fieldLabels.highlights),
     stacks: readListField(section, fieldLabels.stacks),
-    images: readListField(section, fieldLabels.images),
+    images: readRawListField(section, fieldLabels.images).map(parseImageItem),
+  }
+}
+
+// An image item is a path, optionally followed by a description after a dash:
+//   `assets/app/img1.png` — the dashboard with the monthly report
+// The path is read from the backticks when present, otherwise up to the first space, so the
+// description never leaks into the URL.
+function parseImageItem(item: string): ProjectReadmeImage {
+  const quoted = item.match(/^`([^`]+)`\s*(.*)$/)
+  const [path, rest] = quoted
+    ? [quoted[1], quoted[2]]
+    : [item.split(/\s+/)[0], item.slice(item.split(/\s+/)[0].length)]
+  const caption = stripMarkdown(rest.replace(/^[\s:—–-]+/, ''))
+    .replace(/\.$/, '')
+    .trim()
+
+  return {
+    path: path.trim(),
+    caption: caption ? caption.charAt(0).toUpperCase() + caption.slice(1) : undefined,
   }
 }
 
@@ -145,6 +170,11 @@ function readTextField(section: string, labels: readonly string[]) {
 }
 
 function readListField(section: string, labels: readonly string[]) {
+  return readRawListField(section, labels).map(stripMarkdown).filter(Boolean)
+}
+
+// List items as written, with markdown intact, so callers can parse them.
+function readRawListField(section: string, labels: readonly string[]) {
   const lines = section.split(/\r?\n/)
   const normalizedLabels = new Set(labels)
 
@@ -158,7 +188,7 @@ function readListField(section: string, labels: readonly string[]) {
     const items = field.value
       ? field.value
           .split(',')
-          .map((item) => stripMarkdown(item.trim()))
+          .map((item) => item.trim())
           .filter(Boolean)
       : []
 
@@ -178,7 +208,7 @@ function readListField(section: string, labels: readonly string[]) {
       }
 
       if (isListItem(trimmedLine)) {
-        items.push(stripMarkdown(trimmedLine.replace(/^[-*]\s+/, '').trim()))
+        items.push(trimmedLine.replace(/^[-*]\s+/, '').trim())
       }
     }
 

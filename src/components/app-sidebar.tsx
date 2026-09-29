@@ -1,7 +1,8 @@
 import * as React from 'react'
-import { ChevronDownIcon, FileIcon, FolderGit2Icon, GlobeIcon } from 'lucide-react'
+import { AppWindowIcon, ChevronDownIcon, FileIcon, FolderGit2Icon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { SiGithub } from 'react-icons/si'
+import { SiGithub, SiWordpress } from 'react-icons/si'
+import repositories from 'virtual:github-repositories'
 
 import { NavUser } from '@/components/nav-user'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
@@ -20,25 +21,27 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import { site } from '@/config/site'
-import { projects } from '@/content/projects'
-import { developedSites, getSiteUrl } from '@/content/sites'
+import { groupRepositories } from '@/content/repositories'
+import { developedSites, getSitesByPlatform, getSiteUrl, type SitePlatform } from '@/content/sites'
 import { Link } from '@/lib/router'
+import { formatDate } from '@/lib/dates'
 import { getPagePath, pages, type Language, type PageId } from '@/lib/routes'
-import { getTechIcon } from '@/lib/tech-icons'
+import { getTechIcon, type IconComponent } from '@/lib/tech-icons'
 import { cn } from '@/lib/utils'
 
-// Repositories come from the project list, so a new public project shows up here too.
-const repositories = projects.flatMap((project) =>
-  'repository' in project
-    ? [
-        {
-          name: project.repository.split('/').pop() ?? project.repository,
-          url: project.repository,
-          language: project.language,
-        },
-      ]
-    : [],
-)
+const platformIcons: Record<SitePlatform, IconComponent> = {
+  wordpress: SiWordpress,
+  spa: AppWindowIcon,
+}
+
+const repositoryGroups = groupRepositories(repositories)
+
+// Short badges for GitHub's language names; anything else is shown as GitHub names it.
+const languageBadges: Record<string, string> = {
+  TypeScript: 'TS',
+  JavaScript: 'JS',
+  Python: 'PY',
+}
 
 type AppSidebarProps = React.ComponentProps<typeof Sidebar> & {
   activePage: PageId | 'notFound'
@@ -126,25 +129,53 @@ export function AppSidebar({ activePage, lang, ...props }: AppSidebarProps) {
             <p className="px-2 pb-2 text-xs leading-5 text-sidebar-foreground/60 group-data-[collapsible=icon]:hidden">
               {t('sidebar.privateNote')}
             </p>
-            <SidebarMenu>
-              {repositories.map((repository) => {
-                const LanguageIcon =
-                  (repository.language && getTechIcon(repository.language)) || FolderGit2Icon
+            {repositoryGroups.map((group) => (
+              <div key={group.id}>
+                <p className="flex items-center gap-1.5 px-2 pt-2 pb-1 text-xs font-medium text-sidebar-foreground/60 group-data-[collapsible=icon]:hidden">
+                  {t(`sidebar.repositoryGroups.${group.id}`)}
+                  <span className="font-normal text-sidebar-foreground/45 tabular-nums">
+                    {group.repositories.length}
+                  </span>
+                </p>
+                <SidebarMenu>
+                  {group.repositories.map((repository) => {
+                    const LanguageIcon =
+                      (repository.language && getTechIcon(repository.language)) || FolderGit2Icon
+                    const updated = formatDate(repository.pushedAt, lang, 'compact')
 
-                return (
-                  <SidebarMenuItem key={repository.url}>
-                    <SidebarMenuButton asChild tooltip={repository.name}>
-                      <a href={repository.url} rel="noreferrer" target="_blank">
-                        <LanguageIcon />
-                        <span>{repository.name}</span>
-                      </a>
-                    </SidebarMenuButton>
-                    {repository.language ? (
-                      <SidebarMenuBadge>{repository.language}</SidebarMenuBadge>
-                    ) : null}
-                  </SidebarMenuItem>
-                )
-              })}
+                    return (
+                      <SidebarMenuItem key={repository.url}>
+                        {/* Room on the right for the language badge, so the dates line up. */}
+                        <SidebarMenuButton
+                          asChild
+                          className="pr-12"
+                          tooltip={repository.description ?? repository.name}
+                        >
+                          <a href={repository.url} rel="noreferrer" target="_blank">
+                            <LanguageIcon />
+                            <span className="min-w-0 truncate">{repository.name}</span>
+                            {updated ? (
+                              <time
+                                className="ml-auto shrink-0 text-xs text-sidebar-foreground/50 tabular-nums group-data-[collapsible=icon]:hidden"
+                                dateTime={repository.pushedAt}
+                              >
+                                {updated}
+                              </time>
+                            ) : null}
+                          </a>
+                        </SidebarMenuButton>
+                        {repository.language ? (
+                          <SidebarMenuBadge>
+                            {languageBadges[repository.language] ?? repository.language}
+                          </SidebarMenuBadge>
+                        ) : null}
+                      </SidebarMenuItem>
+                    )
+                  })}
+                </SidebarMenu>
+              </div>
+            ))}
+            <SidebarMenu className="mt-1">
               <SidebarMenuItem>
                 <SidebarMenuButton
                   asChild
@@ -174,18 +205,32 @@ export function AppSidebar({ activePage, lang, ...props }: AppSidebarProps) {
             </SidebarGroupLabel>
             <CollapsibleContent>
               <SidebarGroupContent>
-                <SidebarMenu>
-                  {developedSites.map((item) => (
-                    <SidebarMenuItem key={item.domain}>
-                      <SidebarMenuButton asChild tooltip={item.domain}>
-                        <a href={getSiteUrl(item)} rel="noreferrer" target="_blank">
-                          <GlobeIcon />
-                          <span>{item.domain}</span>
-                        </a>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
+                {getSitesByPlatform().map((group) => {
+                  const PlatformIcon = platformIcons[group.platform]
+
+                  return (
+                    <div key={group.platform}>
+                      <p className="flex items-center gap-1.5 px-2 pt-2 pb-1 text-xs font-medium text-sidebar-foreground/60 group-data-[collapsible=icon]:hidden">
+                        {t(`projects.sites.platforms.${group.platform}`)}
+                        <span className="font-normal text-sidebar-foreground/45 tabular-nums">
+                          {group.sites.length}
+                        </span>
+                      </p>
+                      <SidebarMenu>
+                        {group.sites.map((item) => (
+                          <SidebarMenuItem key={item.domain}>
+                            <SidebarMenuButton asChild tooltip={item.domain}>
+                              <a href={getSiteUrl(item)} rel="noreferrer" target="_blank">
+                                <PlatformIcon />
+                                <span>{item.domain}</span>
+                              </a>
+                            </SidebarMenuButton>
+                          </SidebarMenuItem>
+                        ))}
+                      </SidebarMenu>
+                    </div>
+                  )
+                })}
               </SidebarGroupContent>
             </CollapsibleContent>
           </SidebarGroup>

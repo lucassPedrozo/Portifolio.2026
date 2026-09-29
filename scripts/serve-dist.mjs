@@ -26,6 +26,7 @@ const contentTypes = {
 }
 
 // Parses Cloudflare's _headers format: an unindented URL pattern, then indented headers.
+// "! Name" detaches a header set by an earlier matching rule.
 function readHeaderRules() {
   const file = path.join(dist, '_headers')
 
@@ -48,7 +49,9 @@ function readHeaderRules() {
           .replace(/\*/g, '.*')}$`,
       )
 
-      rules.push({ pattern, headers: {} })
+      rules.push({ pattern, headers: {}, detach: [] })
+    } else if (rules.length && line.trim().startsWith('!')) {
+      rules.at(-1).detach.push(line.trim().slice(1).trim())
     } else if (rules.length) {
       const separator = line.indexOf(':')
 
@@ -116,6 +119,10 @@ export function startServer(port = 4173) {
 
     for (const rule of headerRules) {
       if (rule.pattern.test(pathname)) {
+        for (const name of rule.detach) {
+          delete headers[name]
+        }
+
         Object.assign(headers, rule.headers)
       }
     }

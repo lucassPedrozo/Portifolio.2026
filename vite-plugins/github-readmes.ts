@@ -2,7 +2,12 @@ import fs from 'node:fs'
 import path from 'node:path'
 import type { Plugin } from 'vite'
 
-import { getGitHubRepositoryInfo, parseProjectReadmeHook } from '../src/lib/project-readme.ts'
+import {
+  getGitHubRepositoryInfo,
+  getRawRepositoryAssetUrl,
+  parseProjectReadmeHook,
+  type ProjectReadmeImage,
+} from '../src/lib/project-readme.ts'
 
 // Fetches each project's README from GitHub when the dev server or build starts and
 // exposes it through virtual modules, so visitors never hit the GitHub API (60 requests
@@ -49,6 +54,38 @@ async function fetchReadme(repositoryUrl: string): Promise<ReadmeEntry | null> {
   }
 
   return null
+}
+
+// Drops README images that answer 404, so a wrong path in a README does not become a
+// "could not load" slide. Network errors keep the image: an offline build is not proof
+// that the file is missing.
+async function withoutMissingImages(
+  repositoryUrl: string,
+  branch: string,
+  images: ProjectReadmeImage[],
+) {
+  const repository = getGitHubRepositoryInfo(repositoryUrl)
+
+  if (!repository) {
+    return images
+  }
+
+  const checks = await Promise.all(
+    images.map(async (image) => {
+      try {
+        const response = await fetch(getRawRepositoryAssetUrl(repository, image.path, branch), {
+          method: 'HEAD',
+          signal: AbortSignal.timeout(requestTimeoutMs),
+        })
+
+        return response.status !== 404
+      } catch {
+        return true
+      }
+    }),
+  )
+
+  return images.filter((_, index) => checks[index])
 }
 
 export function githubReadmes(repositoryUrls: string[]): Plugin {
@@ -99,10 +136,17 @@ export function githubReadmes(repositoryUrls: string[]): Plugin {
       if (id === resolved(hooksModuleId)) {
         const data = await load()
         const hooks = Object.fromEntries(
-          Object.entries(data).map(([url, entry]) => [
-            url,
-            { branch: entry.branch, hook: parseProjectReadmeHook(entry.markdown) },
-          ]),
+          await Promise.all(
+            Object.entries(data).map(async ([url, entry]) => {
+              const hook = parseProjectReadmeHook(entry.markdown)
+
+              if (hook) {
+                hook.images = await withoutMissingImages(url, entry.branch, hook.images)
+              }
+
+              return [url, { branch: entry.branch, hook }] as const
+            }),
+          ),
         )
 
         return `export default ${JSON.stringify(hooks)}`

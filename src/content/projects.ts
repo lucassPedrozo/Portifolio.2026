@@ -1,7 +1,8 @@
 // Language-independent project data. Text (names, descriptions, stack labels) lives in
 // src/locales under projects.items.<id>.
 export type ProjectStatus = 'published' | 'evolving' | 'study' | 'private'
-export type ProjectCategory = 'portfolio' | 'erp' | 'wordpress' | 'webApp' | 'study'
+export type ProjectCategory =
+  'portfolio' | 'erp' | 'wordpress' | 'ai' | 'internalTool' | 'webApp' | 'study'
 
 export type ProjectImageData = {
   id: string
@@ -23,9 +24,52 @@ export type ProjectData = {
 
 export const projectStatuses: ProjectStatus[] = ['published', 'evolving', 'study', 'private']
 
+// Current work first: internal products, then client case studies, then open-source projects.
 export const projects = [
-  { id: 'erp-consistem', category: 'erp', status: 'private' },
+  {
+    id: 'painel-sites-express',
+    category: 'internalTool',
+    status: 'evolving',
+    repository: 'https://github.com/lucassPedrozo/PainelSitesExpress',
+    language: 'TS',
+  },
+  {
+    id: 'leticia',
+    category: 'ai',
+    status: 'published',
+    repository: 'https://github.com/lucassPedrozo/LeticIA',
+    language: 'PHP',
+  },
+  {
+    id: 'livia',
+    category: 'ai',
+    status: 'published',
+    repository: 'https://github.com/lucassPedrozo/LivIA',
+    language: 'PHP',
+  },
+  {
+    id: 'painel-jvx-dev',
+    category: 'internalTool',
+    status: 'published',
+    repository: 'https://github.com/lucassPedrozo/Painel-JVX-Dev',
+    language: 'TS',
+  },
+  {
+    id: 'joinvix-deploy',
+    category: 'internalTool',
+    status: 'published',
+    repository: 'https://github.com/lucassPedrozo/Joinployx',
+    language: 'TS',
+  },
   { id: 'wordpress-joinvix', category: 'wordpress', status: 'private', showsSites: true },
+  { id: 'erp-consistem', category: 'erp', status: 'private' },
+  {
+    id: 'joinlerite',
+    category: 'webApp',
+    status: 'published',
+    repository: 'https://github.com/lucassPedrozo/JoinLerite',
+    language: 'TS',
+  },
   {
     id: 'portfolio',
     category: 'portfolio',

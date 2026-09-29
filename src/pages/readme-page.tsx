@@ -23,6 +23,7 @@ import { FaLinkedin } from 'react-icons/fa6'
 import { SiDassaultsystemes, SiGithub, SiWordpress } from 'react-icons/si'
 
 import { CopyButton } from '@/components/copy-button'
+import { CvViewerDialog } from '@/components/cv-viewer-dialog'
 import { CardTitle, IconTile, SectionHeading } from '@/components/icon-tile'
 import { PageContainer } from '@/components/page-container'
 import { MetaItem, PageHeader } from '@/components/page-header'
@@ -94,6 +95,7 @@ export function ReadmePage() {
                 {t('readme.downloadCv')}
               </a>
             </Button>
+            <CvViewerDialog lang={lang} />
             <Button asChild variant="outline">
               <a href={emailHref}>
                 <MailIcon />
